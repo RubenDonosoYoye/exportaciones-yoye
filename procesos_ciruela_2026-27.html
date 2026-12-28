@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciruela Japonesa 2026-27 — Dashboard v2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0B0610;--surface:#150D1C;--border:#2B1A3A;
+  --text:#F2E8F7;--muted:#A383B0;
+  --cr:#B964D9;--ok:#4CAF50;--warn:#FFB74D;--bad:#EF5350;
+  --ga:#64B5F6;--gv:#81C784;--ma:#FFB74D;
+  --r:10px;color-scheme:dark;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.topbar{background:linear-gradient(135deg,#2A0942,#5A1D82,#8E3FB8);padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--cr)}
+.topbar h1{font-size:19px;font-weight:700;color:#fff}
+.topbar .sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+.topbar-right{margin-left:auto;text-align:right;font-size:12px;color:rgba(255,255,255,.7)}
+.nav{display:flex;gap:4px;padding:8px 16px;background:var(--surface);border-bottom:2px solid var(--border);overflow-x:auto;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.nav button{background:none;border:none;padding:7px 18px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:all .15s}
+.nav button:hover{background:rgba(185,100,217,.15);color:var(--cr)}
+.nav button.active{background:#5A1D82;color:#fff;box-shadow:0 2px 8px rgba(90,29,130,.5)}
+.page{display:none;padding:16px}.page.active{display:block}
+.hdr{background:linear-gradient(135deg,#2A0942,#5A1D82);color:#fff;border-radius:var(--r);padding:14px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid var(--cr)}
+.hdr h1{font-size:16px;font-weight:700}.meta{font-size:12px;opacity:.75;text-align:right}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:900px){.g4,.g5,.g3,.g2{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--surface);border-radius:var(--r);padding:12px 15px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.kpi .val{font-size:22px;font-weight:700;line-height:1.1}
+.kpi .pct{font-size:16px;font-weight:700;margin:3px 0}
+.kpi .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.kpi.ok .val,.kpi.ok .pct{color:var(--ok)}
+.kpi.warn .val,.kpi.warn .pct{color:var(--warn)}
+.kpi.bad .val,.kpi.bad .pct{color:var(--bad)}
+.kpi.cr .val,.kpi.cr .pct{color:var(--cr)}
+.kpi.ga .val,.kpi.ga .pct{color:var(--ga)}
+.kpi.gv .val,.kpi.gv .pct{color:var(--gv)}
+.kpi.neu .val{color:var(--text)}
+.card{background:var(--surface);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35);margin-bottom:14px}
+.g2 .card,.g3 .card{margin-bottom:0}
+.card h3{font-size:13px;font-weight:700;color:var(--cr);margin-bottom:12px;padding-bottom:7px;border-bottom:2px solid var(--border);text-transform:uppercase;letter-spacing:.03em}
+.note{font-size:11px;color:var(--muted);margin-bottom:8px}
+.chart-wrap{position:relative;height:240px}
+.warnbox{background:rgba(255,183,77,.08);border:1px solid rgba(255,183,77,.4);border-radius:var(--r);padding:12px 16px;margin-bottom:14px}
+.warnbox h3{font-size:13px;color:var(--warn);margin-bottom:6px}
+.warnbox li{margin-left:18px;font-size:13px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:linear-gradient(135deg,#2A0942,#5A1D82);color:#fff;padding:9px 12px;font-weight:600;font-size:13px;white-space:nowrap;text-align:center}
+td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap;font-size:14px}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:hover td{background:rgba(185,100,217,.07)}
+tfoot td{background:rgba(185,100,217,.12);font-weight:700;border-top:2px solid #5A1D82}
+td.l{text-align:left}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill-ga{background:rgba(100,181,246,.2);color:var(--ga)}
+.pill-gv{background:rgba(129,199,132,.2);color:var(--gv)}
+.pill-ma{background:rgba(255,183,77,.2);color:var(--ma)}
+.kpi.ma .val,.kpi.ma .pct{color:var(--ma)}
+.st-pend{background:rgba(100,160,220,.18);color:#64A0DC}
+.st-parc{background:rgba(255,183,77,.2);color:var(--warn)}
+.st-ok{background:rgba(74,205,92,.2);color:var(--ok)}
+.ok{color:var(--ok);font-weight:700}.wn{color:var(--warn);font-weight:700}.bd{color:var(--bad);font-weight:700}
+.mu{color:var(--muted)}
+.exp-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.exp-btn{background:none;border:1.5px solid var(--border);padding:5px 14px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .15s}
+.exp-btn.active{background:rgba(185,100,217,.18);border-color:var(--cr);color:var(--cr)}
+.exp-btn.a-ga{color:var(--ga)}.exp-btn.a-ga.active{background:rgba(100,181,246,.2);border-color:var(--ga)}
+.exp-btn.a-ma{color:var(--ma)}.exp-btn.a-ma.active{background:rgba(255,183,77,.2);border-color:var(--ma)}
+.exp-btn.a-gv{color:var(--gv)}.exp-btn.a-gv.active{background:rgba(129,199,132,.2);border-color:var(--gv)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M32 10 C32 10 28 4 22 4 C18 4 16 7 20 8 C24 9 28 12 32 10Z" fill="#6FA83A"/>
+    <path d="M32 10 Q34 16 32 22" fill="none" stroke="#6FA83A" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="32" cy="40" rx="17" ry="20" fill="#7B2FB0"/>
+    <ellipse cx="32" cy="40" rx="13" ry="17" fill="#9B4FD0"/>
+    <ellipse cx="26" cy="30" rx="5" ry="7" fill="rgba(255,255,255,.25)" transform="rotate(-20 26 30)"/>
+    <path d="M32 22 Q38 32 32 58" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/>
+  </svg>
+  <div>
+    <h1>Dashboard Ciruela Japonesa &mdash; Temporada 2026-27</h1>
+    <div class="sub">Agr&#237;cola Yoye SPA &middot; Garc&#233;s &middot; Greenvic &middot; Monte Alto &middot; Black Splendor &middot; Black Amber &middot; Owen T &middot; WK49&ndash;52</div>
+  </div>
+  <div class="topbar-right">
+    <div style="font-weight:700;color:#E3B5F5;font-size:14px">19 gu&#237;as &middot; 585 bins</div>
+    <div>9 procesadas &middot; 10 sin recepcionar</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="showTab('resumen',this)">&#128202; Resumen</button>
+  <button onclick="showTab('guias',this)">&#128203; Gu&#237;as</button>
+  <button onclick="showTab('procesos',this)">&#127981; Procesos</button>
+  <button onclick="showTab('calidad',this)">&#128300; Calidad</button>
+</nav>
+
+<!-- ═════════ RESUMEN ═════════ -->
+<div id="resumen" class="page active">
+  <div class="hdr"><h1>Resumen &middot; Ciruela Japonesa 2026-27</h1><div class="meta">Black Splendor C7 &middot; Black Amber C20 &middot; Owen T C10<br>Temporada 2026-27</div></div>
+
+  <div class="g4">
+    <div class="kpi neu">
+      <div class="lbl">Bins enviados</div>
+      <div class="val">585</div>
+      <div class="sub">19 gu&#237;as &middot; 3 exportadoras &middot; WK49&ndash;52 &middot; 263 procesados + 322 por recepcionar</div>
+    </div>
+    <div class="kpi neu">
+      <div class="lbl">Kg recibidos en planta</div>
+      <div class="val">110.685 kg</div>
+      <div class="sub">Garc&#233;s 50.930 (5 gu&#237;as) + Greenvic 59.755 (G-2510 24.750 + G-2515 4.515 + G-2521 8.310 + G-2526 22.180)</div>
+    </div>
+    <div class="kpi bad">
+      <div class="lbl">% Exportaci&#243;n real (proceso)</div>
+      <div class="val">76,9%</div>
+      <div class="pct">obj. 90%</div>
+      <div class="sub">85.075 kg Cat1 de 110.685 kg &middot; Garc&#233;s 72,9% &middot; Greenvic 80,2% (4 procesos)</div>
+    </div>
+    <div class="kpi warn">
+      <div class="lbl">Procesado</div>
+      <div class="val">9 / 19</div>
+      <div class="pct">47,4%</div>
+      <div class="sub">263 de 585 bins procesados &middot; 10 gu&#237;as (322 bins) sin recepci&#243;n ni proceso</div>
+    </div>
+  </div>
+
+  <div class="g4">
+    <div class="kpi ga">
+      <div class="lbl">&#127825; Garc&#233;s &mdash; 6 gu&#237;as</div>
+      <div class="val">150 bins</div>
+      <div class="sub">G-2502 &middot; G-2504 &middot; G-2508 &middot; G-2520 &middot; G-2525 (procesadas, 5 de 6) &middot; G-2540 (Owen T, 30 bins por recepcionar) &middot; A.G. Servicios</div>
+    </div>
+    <div class="kpi gv">
+      <div class="lbl">&#127825; Greenvic &mdash; 6 gu&#237;as</div>
+      <div class="val">185 bins</div>
+      <div class="sub">G-2510 + G-2515 + G-2521 + G-2526 procesadas (143 bins, 80,2% export.) &middot; G-2539 (30) + G-2541 (12) Owen T por recepcionar</div>
+    </div>
+    <div class="kpi ma">
+      <div class="lbl">&#127825; Monte Alto &mdash; 7 gu&#237;as</div>
+      <div class="val">250 bins</div>
+      <div class="sub">G-2518 &middot; G-2519 &middot; G-2522 &middot; G-2523 &middot; G-2524 &middot; <strong>G-2536 &middot; G-2537 (nuevas)</strong> &middot; Black Amber C20 + Owen T &middot; Packing Merquen (Paine)</div>
+    </div>
+    <div class="kpi cr">
+      <div class="lbl">Clasificaci&#243;n Lote 7414</div>
+      <div class="val">2</div>
+      <div class="sub">Firmeza 6,89 lb &middot; Brix 12,64% &middot; T&#176; 20,6&#176;C</div>
+    </div>
+  </div>
+
+  <div class="warnbox">
+    <h3>&#9888; Sin recepci&#243;n ni proceso &mdash; 10 gu&#237;as &middot; 322 bins (WK51&ndash;52) &middot; buscar informes de proceso</h3>
+    <ul>
+      <li><strong>Monte Alto</strong> (packing Merquen SpA, Paine): G-2518 (30 Black Amber) &middot; G-2519 (43 Black Amber + 14 Owen T) &middot; G-2522 (30 Owen T) &middot; G-2523 (30 Black Amber) &middot; G-2524 (43 Black Amber + 14 Owen T) &middot; <strong>G-2536 (16 Black Amber, 18-dic)</strong> &middot; <strong>G-2537 (30 Owen T, 21-dic)</strong> &mdash; 7 gu&#237;as &middot; 250 bins</li>
+      <li><strong>Garc&#233;s</strong>: <strong>G-2540 (30 Owen T, 22-dic)</strong> &mdash; 1 gu&#237;a &middot; 30 bins &middot; fruta en tr&#225;nsito, solo traslado</li>
+      <li><strong>Greenvic</strong> (consignaci&#243;n, CSP 87452): <strong>G-2539 (30 Owen T, 22-dic)</strong> &middot; <strong>G-2541 (12 Owen T, 22-dic)</strong> &mdash; 2 gu&#237;as &middot; 42 bins</li>
+      
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3>&#128179; Facturaci&#243;n &mdash; Garc&#233;s &mdash; F&#176; Yoye N&#176;1476 &middot; OC 000052251</h3>
+    <p class="note" style="margin:4px 0 8px">Factura 28-dic-2026 a A.G. Servicios Ltda. &middot; per&#237;odo 21-nov a 20-dic &middot; T/C $1.015,18 &middot; Neto $15.182.414 &middot; IVA $2.884.659 &middot; Total $18.067.073 &middot; USD 14.955,39 neto &middot; kg facturados = kg Cat1 de los procesos (cuadra exacto)</p>
+    <table><thead><tr><th style="text-align:left">Variedad</th><th style="text-align:right">kg facturados</th><th style="text-align:left">USD/kg</th><th style="text-align:right">Neto USD</th></tr></thead><tbody><tr><td>Black Splendor</td><td style="text-align:right">18.918</td><td>0,34 (cal 30–70) · 0,21 (cal 80)</td><td style="text-align:right">6.061,23</td></tr><tr><td>Owen T</td><td style="text-align:right">18.234</td><td>0,34 (cal 30–70) · 0,21 (cal 80)</td><td style="text-align:right">6.024,06</td></tr><tr style="font-weight:700"><td>Total ciruela Garc&#233;s</td><td style="text-align:right">37.152</td><td></td><td style="text-align:right">12.085,29</td></tr></tbody></table>
+    <p class="note" style="margin-top:8px">La misma factura incluye 9.567 kg de durazno Elegant Lady (G-2529, USD 2.870,10 a 0,30/kg): ver dashboard Durazno &amp; Nectar&#237;n. Total OC: 46.719 kg &middot; USD 14.955,39.</p>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Bins por exportadora</h3><div class="chart-wrap"><canvas id="c-exp"></canvas></div></div>
+    <div class="card"><h3>Avance por estado (bins)</h3><div class="chart-wrap"><canvas id="c-est"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ═════════ GUIAS ═════════ -->
+<div id="guias" class="page">
+  <div class="hdr"><h1>Estado de gu&#237;as</h1><div class="meta">19 gu&#237;as &middot; 585 bins</div></div>
+  <div class="card">
+    <h3>Gu&#237;as de despacho</h3>
+    <div class="exp-row">
+      <button class="exp-btn active" onclick="filtrar('todas',this)">Todas</button>
+      <button class="exp-btn a-ga" onclick="filtrar('Garcés',this)">Garc&#233;s</button>
+      <button class="exp-btn a-gv" onclick="filtrar('Greenvic',this)">Greenvic</button>
+      <button class="exp-btn a-ma" onclick="filtrar('Monte Alto',this)">Monte Alto</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Gu&#237;a</th><th>Variedad</th><th>Exportadora</th><th>Sem</th><th>Fecha gu&#237;a</th><th>F. proceso</th><th>Bins</th><th>Lote</th><th>Kg planta</th><th>Kg/bin</th><th>Estado</th><th>Obs.</th></tr></thead>
+      <tbody id="tb-guias"></tbody>
+      <tfoot id="tf-guias"></tfoot>
+    </table></div>
+  </div>
+</div>
+
+<!-- ═════════ PROCESOS ═════════ -->
+<div id="procesos" class="page">
+  <div class="hdr"><h1>Procesos &middot; Ciruela Japonesa</h1><div class="meta">Procesos 2559, 2721, 3208, 3209 y 4 de Greenvic<br>Garc&#233;s (Sfg Mostazal) &middot; Greenvic (Packing Maipo)</div></div>
+
+  <div class="exp-row">
+    <button class="exp-btn active" onclick="filtrarProc('todas',this)">Todas</button>
+    <button class="exp-btn a-ga" onclick="filtrarProc('Garcés',this)">Garc&#233;s</button>
+    <button class="exp-btn a-gv" onclick="filtrarProc('Greenvic',this)">Greenvic</button>
+  </div>
+  <div id="proc-kpis" class="g4"></div>
+
+  <div class="g2">
+    <div class="card"><h3>Calibres exportados Garc&#233;s (kg, acumulado)</h3><p class="note">Etiqueta Garc&#233;s &middot; envase CAPGUL &middot; calibres con * seg&#250;n el informe. Mayor volumen: 48 (5.688 kg), 52 (4.635 kg), 66* (4.329 kg).</p><div class="chart-wrap"><canvas id="c-pcal"></canvas></div></div>
+    <div class="card"><h3>Destino de los 110.685 kg</h3><p class="note">Embalado 76,9% &middot; Mercado interno 22,0% &middot; Merma 1,2% (obj. exportaci&#243;n 90%).</p><div class="chart-wrap"><canvas id="c-pdest"></canvas></div></div>
+  </div>
+
+  <div class="card">
+    <h3>Detalle de procesos &mdash; resultado por l&#237;nea</h3>
+    <div class="tw"><table id="t-proc">
+      <thead><tr><th>Proceso</th><th>Gu&#237;a</th><th class="l">Lote</th><th>Variedad</th><th>Export.</th><th>WK</th><th>F. Gu&#237;a</th><th>F. Proceso</th><th>Bins</th><th>kg/bin</th><th>Kg Rec.</th><th>Kg Exp.</th><th>Kg M.I.</th><th>Merma</th><th>% Rdto</th><th>Cajas</th><th>Cal. dom.</th><th>Calidad</th></tr></thead>
+      <tbody id="tb-proc"></tbody>
+      <tfoot id="tf-proc"></tfoot>
+    </table></div>
+    <p class="note" style="margin-top:8px">Greenvic 1000032381 (G-2521, Owen T, Tomra, 16&ndash;17 dic): 8.310 kg a proceso &middot; exportaci&oacute;n 6.283,6 kg (CAT I, 683 cajas de 9,2 kg) &middot; comercial 1.691 &middot; desecho 209 &middot; merma 126,4. Greenvic 1000032440 (G-2526, Owen T, Tomra, 17&ndash;19 dic): 22.180 kg a proceso &middot; exportaci&oacute;n 18.372,4 kg (1.997 cajas) &middot; comercial 3.602 &middot; desecho 202 &middot; merma 3,6.<br>Greenvic 1000032255 (Packing Maipo, l&#237;nea Tomra, 09-dic): 24.750 kg a proceso &middot; exportaci&#243;n 20.332 kg (CAT I, 2.210 cajas de 9,2 kg) &middot; comercial 2.110 + pre-calibre 1.543 kg &middot; desecho 713 &middot; merma 52. Greenvic 1000032254 (Packing Maipo, l&#237;nea Compac): 4.515 kg a proceso &middot; exportaci&#243;n 2.934,8 kg (CAT I, 319 cajas de 9,2 kg) &middot; comercial 569 + pre-calibre 692 kg &middot; desecho 300 &middot; merma 19,2. El proceso 2559 re&#250;ne dos lotes (G-2502: 8.350 kg y G-2504: 8.670 kg); el informe no separa el resultado por lote. Mercado interno 2559: Precalibre 1.120 &middot; Com-B 417 &middot; Desecho 470 &middot; Desecho H 433. 2721: Precalibre 3.161 &middot; Com-B 346 &middot; Com-A 133 &middot; Desecho 190 &middot; Desecho H 103.</p>
+  </div>
+
+  <div class="card">
+    <h3>Calibres &mdash; detalle por proceso (kg)</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Proceso</th><th>30</th><th>36</th><th>40</th><th>44</th><th>48</th><th>52</th><th>56</th><th>60</th><th>60*</th><th>66</th><th>66*</th><th>72*</th><th>78*</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><td class="l">2559</td><td>81</td><td>&mdash;</td><td>45</td><td>504</td><td>1.539</td><td>1.071</td><td>954</td><td>1.143</td><td>1.386</td><td>&mdash;</td><td>2.664</td><td>2.349</td><td>2.367</td><td>14.103</td></tr>
+        <tr><td class="l">2721</td><td>&mdash;</td><td>18</td><td>&mdash;</td><td>135</td><td>306</td><td>585</td><td>585</td><td>459</td><td>900</td><td>&mdash;</td><td>855</td><td>486</td><td>486</td><td>4.815</td></tr>
+        <tr><td class="l">3208</td><td>243</td><td>648</td><td>576</td><td>1.800</td><td>162</td><td>612</td><td>864</td><td>927</td><td>&mdash;</td><td>1.287</td><td>540</td><td>495</td><td>855</td><td>9.009</td></tr>
+        <tr><td class="l">3209</td><td>&mdash;</td><td>63</td><td>18</td><td>621</td><td>3.681</td><td>2.367</td><td>477</td><td>279</td><td>&mdash;</td><td>792</td><td>270</td><td>162</td><td>495</td><td>9.225</td></tr>
+      </tbody>
+      <tfoot><tr><td class="l">Total</td><td>324</td><td>729</td><td>639</td><td>3.060</td><td>5.688</td><td>4.635</td><td>2.880</td><td>2.808</td><td>2.286</td><td>2.079</td><td>4.329</td><td>3.492</td><td>4.203</td><td>37.152</td></tr></tfoot>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>Calibres Greenvic &mdash; kg exportados por proceso</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Proceso</th><th>32</th><th>36</th><th>40</th><th>44</th><th>48</th><th>52</th><th>56</th><th>60</th><th>66</th><th>70</th><th>72</th><th>78</th><th>84</th><th>88</th><th>98</th><th>108</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><td class="l">1000032255 (Tomra)</td><td>&mdash;</td><td>&mdash;</td><td>55,2</td><td>165,6</td><td>414,0</td><td>736,0</td><td>1.159,2</td><td>1.389,2</td><td>3.726,0</td><td>5.225,6</td><td>&mdash;</td><td>&mdash;</td><td>2.226,4</td><td>2.327,6</td><td>1.803,2</td><td>1.104,0</td><td>20.332,0</td></tr>
+        <tr><td class="l">1000032381 (Tomra)</td><td>&mdash;</td><td>92,0</td><td>340,4</td><td>561,2</td><td>846,4</td><td>874,0</td><td>901,6</td><td>690,0</td><td>1.030,4</td><td>&mdash;</td><td>432,4</td><td>220,8</td><td>147,2</td><td>101,2</td><td>27,6</td><td>18,4</td><td>6.283,6</td></tr>
+        <tr><td class="l">1000032440 (Tomra)</td><td>36,8</td><td>174,8</td><td>671,6</td><td>1.223,6</td><td>1.968,8</td><td>2.309,2</td><td>2.493,2</td><td>1.996,4</td><td>3.477,6</td><td>&mdash;</td><td>1.582,4</td><td>892,4</td><td>634,8</td><td>487,6</td><td>285,2</td><td>138,0</td><td>18.372,4</td></tr>
+        <tr><td class="l">1000032254 (Compac)</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>82,8</td><td>128,8</td><td>138,0</td><td>386,4</td><td>&mdash;</td><td>349,6</td><td>322,0</td><td>322,0</td><td>377,2</td><td>441,6</td><td>386,4</td><td>2.934,8</td></tr>
+      </tbody>
+      <tfoot><tr><td class="l">Total Greenvic</td><td>36,8</td><td>266,8</td><td>1.067,2</td><td>1.950,4</td><td>3.229,2</td><td>4.002,0</td><td>4.682,8</td><td>4.213,6</td><td>8.620,4</td><td>5.225,6</td><td>2.364,4</td><td>1.435,2</td><td>3.330,4</td><td>3.293,6</td><td>2.557,6</td><td>1.646,8</td><td>47.922,8</td></tr></tfoot>
+    </table></div>
+    <p class="note" style="margin-top:6px">Cajas CAT I de 9,2 kg (VICONTO). Escala de calibres Greenvic (40&ndash;108), distinta a la de Garc&#233;s. Mayor volumen: 66 (8.620 kg), 70 (5.226 kg), 56 (4.683 kg). Procesos 1000032381 y 1000032440 (Owen T, Tomra) incluyen calibres 32 y 36.</p>
+  </div>
+</div>
+
+<!-- ═════════ CALIDAD ═════════ -->
+<div id="calidad" class="page">
+  <div class="hdr"><h1>Calidad de recepci&#243;n</h1><div class="meta">Lote 7414 &middot; G-2504<br>Informe Garc&#233;s &middot; Black Splendor</div></div>
+
+  <div class="g5">
+    <div class="kpi neu"><div class="lbl">Lotes recibidos</div><div class="val">3</div><div class="sub">Garc&#233;s 1 (7414) &middot; Greenvic 2 &middot; 0 objetados</div></div>
+    <div class="kpi warn"><div class="lbl">% Est. exportable</div><div class="val">83,0%</div><div class="sub">obj. 90%</div></div>
+    <div class="kpi ok"><div class="lbl">T&#176; recepci&#243;n</div><div class="val">20,6&#176;C</div><div class="sub">obj. &lt;25&#176;C &#10003;</div></div>
+    <div class="kpi ok"><div class="lbl">S&#243;lidos solubles</div><div class="val">12,64%</div><div class="sub">obj. &gt;12% &#10003;</div></div>
+    <div class="kpi warn"><div class="lbl">Firmeza mejilla</div><div class="val">6,89 lb</div><div class="sub">obj. &gt;7,00 &middot; punto d&#233;bil 6,73</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card"><h3>Distribuci&#243;n de calibres (%)</h3><p class="note">Calibres 36&ndash;60: 75,7% del lote (obj. &ge;75%). Cal 60 es el mayoritario (26,8%).</p><div class="chart-wrap"><canvas id="c-cal"></canvas></div></div>
+    <div class="card"><h3>Defectos (%)</h3><p class="note">Condici&#243;n 10% &middot; Calidad 7% &middot; Cr&#237;ticos 0%.</p><div class="chart-wrap"><canvas id="c-def"></canvas></div></div>
+  </div>
+
+  <div class="card">
+    <h3>Recepciones</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Lote</th><th>Gu&#237;a</th><th>Variedad</th><th>Exportadora</th><th>Recepci&#243;n</th><th>Bins</th><th>Kg planta</th><th>% Est. export</th><th>T&#176;</th><th>SS</th><th>Firmeza</th><th>Def. calidad</th><th>Def. condici&#243;n</th><th>Cr&#237;ticos</th><th>Clasif.</th></tr></thead>
+      <tbody><tr><td><strong>7414</strong></td><td>G-2504</td><td>Black Splendor</td><td><span class="pill pill-ga">Garc&#233;s</span></td><td>05-dic</td><td>20</td><td>8.670</td><td class="wn">83,0%</td><td>20,6&#176;C</td><td class="ok">12,64%</td><td class="wn">6,89 lb</td><td>7,0%</td><td>10,0%</td><td class="ok">0,0%</td><td>2</td></tr>
+        <tr><td><strong>RMA2600577</strong></td><td>G-2510</td><td>Black Splendor</td><td><span class="pill pill-gv">Greenvic</span></td><td>07-dic</td><td>58</td><td>24.750</td><td class="ok">80%</td><td>21,5&#176;C</td><td>10,5%</td><td>8,0</td><td>15%</td><td>2%</td><td class="mu">&mdash;</td><td>L1</td></tr>
+        <tr><td><strong>RMA2600633</strong></td><td>G-2515</td><td>Black Splendor</td><td><span class="pill pill-gv">Greenvic</span></td><td>10-dic</td><td>11</td><td>4.515</td><td class="ok">81%</td><td>20,9&#176;C</td><td>11,0%</td><td>6,9</td><td>9%</td><td>8%</td><td class="mu">&mdash;</td><td>L1</td></tr></tbody>
+    </table></div>
+    <p class="note" style="margin-top:8px">Greenvic (Packing Maipo, Buin): informe de recepci&#243;n fruta a proceso. 616: SS m&#237;n 8,9 / m&#225;x 11,6 &middot; moda calibre 84 &middot; defectos: russet 11%, ramaleo 4%, blandos 2% &middot; cubrimiento &gt;90: 95%. 698: SS m&#237;n 8,0 / m&#225;x 14,0 &middot; moda calibre 68 &middot; russet 8%, blandas/podridas 5%, herida abierta 2% &middot; cubrimiento &gt;90: 96%. Firmeza = promedio M1 (no comparable con lb de Garc&#233;s).</p>
+  </div>
+
+  <div class="card">
+    <h3>Firmeza y Brix por calibre &mdash; Lote 7414</h3>
+    <p class="note">Promedio de 5 muestras por calibre. Objetivo firmeza &gt;7 lb &middot; Brix &gt;12%.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Calibre</th><th>% Lote</th><th>Firmeza M1</th><th>Firmeza M2</th><th>Punto d&#233;bil</th><th>Brix</th></tr></thead>
+      <tbody>
+        <tr><td>Cal 40</td><td>1,4%</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td></tr>
+        <tr><td>Cal 44</td><td>8,0%</td><td>6,06</td><td>6,20</td><td>5,98</td><td class="ok">12,24%</td></tr>
+        <tr><td>Cal 48</td><td>9,5%</td><td>6,62</td><td>6,02</td><td>6,14</td><td class="ok">12,84%</td></tr>
+        <tr><td>Cal 52</td><td>15,0%</td><td class="ok">7,40</td><td class="ok">7,56</td><td class="ok">7,26</td><td class="ok">12,68%</td></tr>
+        <tr><td>Cal 56</td><td>15,0%</td><td>6,86</td><td>6,76</td><td>6,77</td><td class="ok">12,72%</td></tr>
+        <tr><td><strong>Cal 60 &#9733;</strong></td><td><strong>26,8%</strong></td><td class="ok">7,20</td><td>6,84</td><td class="ok">7,26</td><td class="ok">12,84%</td></tr>
+        <tr><td>Cal 66</td><td>15,2%</td><td class="ok">7,20</td><td class="ok">7,42</td><td class="ok">7,16</td><td class="ok">12,52%</td></tr>
+        <tr><td>Cal 72</td><td>7,5%</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td></tr>
+        <tr><td>Cal 78</td><td>1,6%</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td><td class="mu">&mdash;</td></tr>
+      </tbody>
+      <tfoot><tr><td>Promedio lote</td><td>100%</td><td>6,94</td><td>6,83</td><td>6,73</td><td class="ok">12,64%</td></tr></tfoot>
+    </table></div>
+  </div>
+</div>
+
+<script>
+var GUIAS=[
+  {g:2502,v:'Black Splendor',e:'Garcés',wk:49,f:'04-dic',fp:'07-dic',bins:20,lote:'7236',kg:8350,est:'Sí',obs:'Proceso 2559 (07-dic, junto a G-2504) · prorrata por kg: Exp 6.919 kg · MI 1.197 · merma 234 · ver pestaña Procesos'},
+  {g:2504,v:'Black Splendor',e:'Garcés',wk:49,f:'05-dic',fp:'07-dic',bins:20,lote:'7414',kg:8670,est:'Sí',obs:'Proceso 2559 (07-dic, junto a G-2502) · calidad lote 7414: 83,0% exportable est.'},
+  {g:2508,v:'Black Splendor C7',e:'Garcés',wk:50,f:'07-dic',fp:'09-dic',bins:20,lote:'7870',kg:9000,est:'Sí',obs:'Proceso 2721 (09-dic, Sfg Mostazal) · Exp 4.815 kg (53,5%) · MI 3.933 kg · Merma 252 kg'},
+  {g:2510,v:'Black Splendor C7',e:'Greenvic',wk:50,f:'07-dic',fp:'09-dic',bins:58,lote:'RMA2600577',kg:24750,est:'Sí',obs:'Proceso Greenvic 1000032255 (09-dic, Packing Maipo línea Tomra) · Exp 20.332 kg (82,2%) · Comercial 3.653 kg · Desecho 713 · Merma 52 kg · 2.210 cajas'},
+  {g:2515,v:'Black Splendor C7',e:'Greenvic',wk:50,f:'10-dic',fp:'13–14 dic',bins:11,lote:'RMA2600633',kg:4515,est:'Sí',obs:'Proceso Greenvic 1000032254 (13–14 dic, Packing Maipo) · Exp 2.935 kg (65,0%) · Comercial 1.261 kg · Desecho 300 · Merma 19 kg · 319 cajas'},
+  {g:2518,v:'Black Amber C20',e:'Monte Alto',wk:51,f:'14-dic',bins:30,lote:'',kg:0,est:'No',obs:'Packing Merquen (Paine) · SDP 47986 cuartel 20 · por recepcionar'},
+  {g:2519,v:'Black Amber C20 + Owen T C10-2',e:'Monte Alto',wk:51,f:'14-dic',bins:57,lote:'',kg:0,est:'No',obs:'43 Black Amber (SDP 47986) + 14 Owen T (SDP 47988) · Packing Merquen · por recepcionar'},
+  {g:2520,v:'Owen T C10',e:'Garcés',wk:51,f:'15-dic',fp:'17-dic',bins:30,lote:'9919',kg:12290,est:'Sí',obs:'Proceso 3208 (17-dic, Sfg Mostazal) · Exp 9.009 kg (73,3%) · MI 3.099 · merma 182 · 1.001 cj'},
+  {g:2521,v:'Owen T C10',e:'Greenvic',wk:51,f:'15-dic',fp:'16–17 dic',bins:20,lote:'RMA2600740',kg:8310,est:'Sí',obs:'Proceso Greenvic 1000032381 (Packing Maipo línea Tomra) · Exp 6.284 kg (75,6%) · Comercial 1.691 · Desecho 209 · Merma 126 · 683 cj'},
+  {g:2522,v:'Owen T C10-2',e:'Monte Alto',wk:51,f:'15-dic',bins:30,lote:'',kg:0,est:'No',obs:'Packing Merquen (Paine) · SDP 47988 · por recepcionar'},
+  {g:2523,v:'Black Amber C20',e:'Monte Alto',wk:51,f:'15-dic',bins:30,lote:'',kg:0,est:'No',obs:'Packing Merquen (Paine) · SDP 47986 cuartel 20 · por recepcionar'},
+  {g:2524,v:'Black Amber C20 + Owen T C10-2',e:'Monte Alto',wk:51,f:'15-dic',bins:57,lote:'',kg:0,est:'No',obs:'Guía vigente, distinta de G-2519 (otro día: cosecha 15-dic vs 14-dic) · mismo volumen 43 BA + 14 Owen T · por recepcionar'},
+  {g:2525,v:'Owen T C10-2',e:'Garcés',wk:51,f:'16-dic',fp:'17-dic',bins:30,lote:'10081',kg:12620,est:'Sí',obs:'Proceso 3209 (17-dic, Sfg Mostazal) · Exp 9.225 kg (73,1%) · MI 3.206 · merma 189 · 1.025 cj'},
+  {g:2526,v:'Owen T C10',e:'Greenvic',wk:51,f:'16-dic',fp:'17–19 dic',bins:54,lote:'RMA2600775',kg:22180,est:'Sí',obs:'Proceso Greenvic 1000032440 (Packing Maipo línea Tomra) · Exp 18.372 kg (82,8%) · Comercial 3.602 · Desecho 202 · Merma 4 · 1.997 cj'},
+  {g:2536,v:'Black Amber C20',e:'Monte Alto',wk:51,f:'18-dic',bins:16,lote:'',kg:0,est:'No',obs:'Packing Merquen · SDP 47986 cuartel 20 · CSP planta 3102213 · por recepcionar'},
+  {g:2537,v:'Owen T C10-2',e:'Monte Alto',wk:52,f:'21-dic',bins:30,lote:'',kg:0,est:'No',obs:'Packing Merquen · SDP 47988 · CSP planta 3102213 · por recepcionar'},
+  {g:2539,v:'Owen T C10',e:'Greenvic',wk:52,f:'22-dic',bins:30,lote:'',kg:0,est:'No',obs:'Consignación · SDP 47988 · CSP planta 87452 · por recepcionar'},
+  {g:2540,v:'Owen T C10',e:'Garcés',wk:52,f:'22-dic',bins:30,lote:'',kg:0,est:'No',obs:'A.G. Servicios · SDP 47988 · en tránsito, no venta · por recepcionar'},
+  {g:2541,v:'Owen T C10',e:'Greenvic',wk:52,f:'22-dic',bins:12,lote:'',kg:0,est:'No',obs:'Consignación · SDP 47988 · CSP planta 87452 · por recepcionar'}
+];
+var fmt=function(n){return n.toLocaleString('es-CL');};
+function buildGuias(exp){
+  var rows=exp==='todas'?GUIAS:GUIAS.filter(function(x){return x.e===exp;});
+  var tb=rows.map(function(x){
+    var pill=x.e==='Garcés'?'pill-ga':x.e==='Monte Alto'?'pill-ma':'pill-gv';
+    var st=x.est==='Parcial'?'<span class="pill st-parc">Recibida</span>':x.est==='Sí'?'<span class="pill st-ok">&#10003; Procesada</span>':x.est==='No'?'<span class="pill st-pend">&#128338; Sin recepci&#243;n</span>':'<span class="pill st-pend">&#128338; Pendiente</span>';
+    var kg=x.kg?(x.g===2502?'~':'')+fmt(x.kg):'<span class="mu">&mdash;</span>';
+    var kb=x.kg?fmt(Math.round(x.kg/x.bins*10)/10):'<span class="mu">&mdash;</span>';
+    return '<tr><td><strong>G-'+x.g+'</strong></td><td>'+x.v+'</td><td><span class="pill '+pill+'">'+x.e+'</span></td><td>'+x.wk+'</td><td>'+x.f+'</td><td>'+(x.fp?x.fp:'<span class="mu">&mdash;</span>')+'</td><td>'+x.bins+'</td><td>'+(x.lote||'<span class="mu">&mdash;</span>')+'</td><td>'+kg+'</td><td>'+kb+'</td><td>'+st+'</td><td class="l mu" style="font-size:12px">'+x.obs+'</td></tr>';
+  }).join('');
+  document.getElementById('tb-guias').innerHTML=tb;
+  var bins=rows.reduce(function(a,x){return a+x.bins;},0);
+  var kg=rows.reduce(function(a,x){return a+x.kg;},0);
+  document.getElementById('tf-guias').innerHTML='<tr><td class="l" colspan="6">Total ('+rows.length+' gu&#237;as)</td><td>'+bins+'</td><td></td><td>'+(kg?'~'+fmt(kg):'&mdash;')+'</td><td colspan="3"></td></tr>';
+}
+function filtrar(exp,btn){
+  btn.parentNode.querySelectorAll('.exp-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active'); buildGuias(exp);
+}
+var built={};
+function mk(id,cfg){ if(built[id])return; built[id]=1; new Chart(document.getElementById(id),cfg); }
+var leg={labels:{color:'#F2E8F7',font:{size:11},padding:8}};
+var axis={ticks:{color:'#A383B0'},grid:{color:'rgba(255,255,255,.06)'}};
+function buildResumen(){
+  mk('c-exp',{type:'doughnut',data:{labels:['Garcés (150)','Greenvic (185)','Monte Alto (250)'],datasets:[{data:[150,185,250],backgroundColor:['rgba(100,181,246,.7)','rgba(129,199,132,.7)','rgba(255,183,77,.7)'],borderColor:['#64B5F6','#81C784','#FFB74D'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:Object.assign({position:'bottom'},leg)}}});
+  mk('c-est',{type:'bar',data:{labels:['Garcés','Greenvic','Monte Alto'],datasets:[
+    {label:'Recibido',data:[0,0,0],backgroundColor:'rgba(255,183,77,.75)'},
+    {label:'Sin recepción',data:[30,42,250],backgroundColor:'rgba(100,160,220,.55)'},
+    {label:'Procesado',data:[120,143,0],backgroundColor:'rgba(76,175,80,.75)'}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:Object.assign({stacked:true},axis),y:Object.assign({stacked:true},axis)},plugins:{legend:Object.assign({position:'bottom'},leg)}}});
+}
+var PROC=[
+  {p:'2559',g:'G-2502',lote:'7236',v:'Black Splendor',e:'Garcés',wk:49,fg:'04-dic',fp:'07-dic',bins:20,kg:8350,exp:6919,mi:1197,mer:234,cj:769,cal:'66*',q:'prorrata proc. 2559'},
+  {p:'2559',g:'G-2504',lote:'7414',v:'Black Splendor',e:'Garcés',wk:49,fg:'05-dic',fp:'07-dic',bins:20,kg:8670,exp:7184,mi:1243,mer:243,cj:798,cal:'66*',q:'Cl. 2 · 83% est. · prorrata proc. 2559'},
+  {p:'2721',g:'G-2508',lote:'7870',v:'Black Splendor C7',e:'Garcés',wk:50,fg:'07-dic',fp:'09-dic',bins:20,kg:9000,exp:4815,mi:3933,mer:252,cj:535,cal:'60*',q:'—'},
+  {p:'3208',g:'G-2520',lote:'9919',v:'Owen T',e:'Garcés',wk:51,fg:'15-dic',fp:'17-dic',bins:30,kg:12290,exp:9009,mi:3099,mer:182,cj:1001,cal:'44',q:'—'},
+  {p:'3209',g:'G-2525',lote:'10081',v:'Owen T',e:'Garcés',wk:51,fg:'16-dic',fp:'17-dic',bins:30,kg:12620,exp:9225,mi:3206,mer:189,cj:1025,cal:'48',q:'—'},
+  {p:'1000032255',g:'G-2510',lote:'RMA2600577',v:'Black Splendor C7',e:'Greenvic',wk:50,fg:'07-dic',fp:'09-dic',bins:58,kg:24750,exp:20332,mi:4366,mer:52,cj:2210,cal:'70',q:'L1 · 80% est.'},
+  {p:'1000032381',g:'G-2521',lote:'RMA2600740',v:'Owen T',e:'Greenvic',wk:51,fg:'15-dic',fp:'16–17 dic',bins:20,kg:8310,exp:6284,mi:1900,mer:126,cj:683,cal:'66',q:'—'},
+  {p:'1000032440',g:'G-2526',lote:'RMA2600775',v:'Owen T',e:'Greenvic',wk:51,fg:'16-dic',fp:'17–19 dic',bins:54,kg:22180,exp:18372,mi:3804,mer:4,cj:1997,cal:'66',q:'—'},
+  {p:'1000032254',g:'G-2515',lote:'RMA2600633',v:'Black Splendor C7',e:'Greenvic',wk:50,fg:'10-dic',fp:'13–14 dic',bins:11,kg:4515,exp:2935,mi:1561,mer:19,cj:319,cal:'98',q:'L1 · 81% est.'}
+];
+function rcl(r){return r>=80?'ok':r>=65?'wn':'bd';}
+function buildProcs(f){
+  var rows=f==='todas'?PROC:PROC.filter(function(x){return x.e===f;});
+  var S=function(k){return rows.reduce(function(a,x){return a+x[k];},0);};
+  var kg=S('kg'),ex=S('exp'),mi=S('mi'),me=S('mer'),cj=S('cj'),bn=S('bins');
+  var pc=function(a,b){return b?(a/b*100).toFixed(1).replace('.',','):'0,0';};
+  document.getElementById('proc-kpis').innerHTML=
+    '<div class="kpi '+(ex/kg>=.8?'ok':'warn')+'"><div class="lbl">Kg exportados (Cat1)</div><div class="val">'+fmt(ex)+' kg</div><div class="pct">'+pc(ex,kg)+'% rdto</div><div class="sub">'+fmt(cj)+' cajas &middot; obj. 90%</div></div>'+
+    '<div class="kpi warn"><div class="lbl">Mercado interno</div><div class="val">'+fmt(mi)+' kg</div><div class="pct">'+pc(mi,kg)+'%</div><div class="sub">comercial + pre-calibre + desecho</div></div>'+
+    '<div class="kpi bad"><div class="lbl">Merma</div><div class="val">'+fmt(me)+' kg</div><div class="pct">'+pc(me,kg)+'%</div><div class="sub">sobre '+fmt(kg)+' kg proceso</div></div>'+
+    '<div class="kpi neu"><div class="lbl">Kg ingreso a proceso</div><div class="val">'+fmt(kg)+' kg</div><div class="sub">'+bn+' bins &middot; '+rows.length+' procesos</div></div>';
+  document.getElementById('tb-proc').innerHTML=rows.map(function(x){
+    var r=x.exp/x.kg*100, pill=x.e==='Garcés'?'pill-ga':'pill-gv';
+    return '<tr><td><strong>'+x.p+'</strong></td><td>'+x.g+'</td><td class="l mu" style="font-size:12px">'+x.lote+'</td><td>'+x.v+'</td><td><span class="pill '+pill+'">'+x.e+'</span></td><td>'+x.wk+'</td><td>'+x.fg+'</td><td>'+x.fp+'</td><td>'+x.bins+'</td><td>'+fmt(Math.round(x.kg/x.bins*10)/10)+'</td><td>'+fmt(x.kg)+'</td><td>'+fmt(x.exp)+'</td><td>'+fmt(x.mi)+'</td><td>'+fmt(x.mer)+'</td><td class="'+rcl(r)+'">'+r.toFixed(1).replace('.',',')+'%</td><td>'+fmt(x.cj)+'</td><td>'+x.cal+'</td><td class="mu" style="font-size:12px">'+x.q+'</td></tr>';
+  }).join('');
+  document.getElementById('tf-proc').innerHTML='<tr><td class="l" colspan="8">Total ('+rows.length+' procesos)</td><td>'+bn+'</td><td>'+fmt(Math.round(kg/bn*10)/10)+'</td><td>'+fmt(kg)+'</td><td>'+fmt(ex)+'</td><td>'+fmt(mi)+'</td><td>'+fmt(me)+'</td><td class="'+rcl(ex/kg*100)+'">'+pc(ex,kg)+'%</td><td>'+fmt(cj)+'</td><td colspan="2"></td></tr>';
+}
+function filtrarProc(f,btn){
+  btn.parentNode.querySelectorAll('.exp-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active'); buildProcs(f);
+}
+function buildProcesos(){
+  buildProcs('todas');
+  mk('c-pcal',{type:'bar',data:{labels:['30','36','40','44','48','52','56','60','60*','66','66*','72*','78*'],datasets:[{label:'kg',data:[324, 729, 639, 3060, 5688, 4635, 2880, 2808, 2286, 2079, 4329, 3492, 4203],backgroundColor:'#9B6BD0'}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:axis,y:axis},plugins:{legend:{display:false}}}});
+  mk('c-pdest',{type:'doughnut',data:{labels:['Exportación 85.075','Mercado interno 24.309','Merma 1.301'],datasets:[{data:[85074.8,24309,1301.2],backgroundColor:['rgba(76,175,80,.75)','rgba(255,183,77,.75)','rgba(239,83,80,.75)'],borderColor:['#4CAF50','#FFB74D','#EF5350'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:Object.assign({position:'bottom'},leg)}}});
+}
+function buildCalidad(){
+  mk('c-cal',{type:'bar',data:{labels:['40','44','48','52','56','60','66','72','78'],datasets:[{label:'% lote',data:[1.42,7.99,9.5,14.96,15.01,26.84,15.21,7.48,1.58],backgroundColor:['#9B6BD0','#9B6BD0','#9B6BD0','#9B6BD0','#9B6BD0','#C58BEF','#7B4BB0','#7B4BB0','#7B4BB0']}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:axis,y:Object.assign({ticks:{color:'#A383B0',callback:function(v){return v+'%';}},grid:axis.grid})},plugins:{legend:{display:false}}}});
+  mk('c-def',{type:'bar',data:{labels:['Condición','Calidad','Críticos'],datasets:[{data:[10,7,0],backgroundColor:['rgba(255,183,77,.8)','rgba(185,100,217,.8)','rgba(76,175,80,.8)']}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:Object.assign({ticks:{color:'#A383B0',callback:function(v){return v+'%';}},grid:axis.grid}),y:axis},plugins:{legend:{display:false}}}});
+}
+function showTab(id,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
+  document.getElementById(id).classList.add('active'); btn.classList.add('active');
+  if(id==='resumen')buildResumen(); if(id==='guias')buildGuias('todas'); if(id==='procesos')buildProcesos(); if(id==='calidad')buildCalidad();
+}
+buildResumen(); buildGuias('todas');
+</script>
+</body>
+</html>

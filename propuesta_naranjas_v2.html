@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naranjas 2026 — Dashboard v2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090D;--surface:#111420;--border:#1E2235;
+  --text:#E8EEF8;--muted:#7A88A8;
+  --ok:#5EC485;--warn:#F0A840;--bad:#EF5350;
+  --ep:#4493CC;--ma:#5EC485;--cr:#E8921A;--cc:#CE93D8;--ll:#64B5F6;
+  --r:10px;color-scheme:dark;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.topbar{background:linear-gradient(135deg,#0D1428,#1A2545);padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:2px solid #E8921A}
+.topbar h1{font-size:19px;font-weight:700;color:#fff}
+.topbar .sub{font-size:12px;color:rgba(255,255,255,.7);margin-top:2px}
+.topbar-right{margin-left:auto;text-align:right;font-size:12px;color:rgba(255,255,255,.65)}
+.nav{display:flex;gap:4px;padding:8px 16px;background:var(--surface);border-bottom:2px solid var(--border);overflow-x:auto;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.nav button{background:none;border:none;padding:7px 20px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:all .15s}
+.nav button:hover{background:rgba(232,146,26,.15);color:var(--cr)}
+.nav button.active{background:#E8921A;color:#fff;box-shadow:0 2px 8px rgba(232,146,26,.4)}
+.page{display:none;padding:16px}.page.active{display:block}
+.hdr{background:linear-gradient(135deg,#0D1428,#1A2545);color:#fff;border-radius:var(--r);padding:14px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #E8921A}
+.hdr h1{font-size:16px;font-weight:700}.meta{font-size:12px;opacity:.75;text-align:right}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface);border-radius:var(--r);padding:12px 15px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.kpi .val{font-size:22px;font-weight:700;line-height:1.1}
+.kpi .pct{font-size:16px;font-weight:700;margin:3px 0}
+.kpi .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.kpi.ok .val,.kpi.ok .pct{color:var(--ok)}
+.kpi.warn .val,.kpi.warn .pct{color:var(--warn)}
+.kpi.bad .val,.kpi.bad .pct{color:var(--bad)}
+.kpi.ep .val,.kpi.ep .pct{color:var(--ep)}
+.kpi.ma .val,.kpi.ma .pct{color:var(--ma)}
+.kpi.cr .val,.kpi.cr .pct{color:var(--cr)}
+.kpi.neu .val{color:var(--text)}
+.card{background:var(--surface);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.card h3{font-size:13px;font-weight:700;color:var(--cr);margin-bottom:12px;padding-bottom:7px;border-bottom:2px solid var(--border);text-transform:uppercase;letter-spacing:.03em}
+.chart-wrap{position:relative;height:220px}
+.chart-wrap-tall{position:relative;height:280px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:linear-gradient(135deg,#0D1428,#1A2545);color:#fff;padding:9px 10px;font-weight:600;font-size:12px;white-space:nowrap;text-align:center}
+td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:hover td{background:rgba(232,146,26,.07)}
+tfoot td,tfoot th{background:rgba(232,146,26,.12);font-weight:700;border-top:2px solid #E8921A}
+td.l{text-align:left}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill-ep{background:rgba(68,147,204,.2);color:var(--ep)}
+.pill-ma{background:rgba(94,196,133,.2);color:var(--ma)}
+.pill-cr{background:rgba(232,146,26,.2);color:var(--cr)}
+.pill-cc{background:rgba(206,147,216,.2);color:var(--cc)}
+.pill-ll{background:rgba(100,181,246,.2);color:var(--ll)}
+.rdto-ok{color:var(--ok);font-weight:700}
+.rdto-warn{color:var(--warn);font-weight:700}
+.rdto-bad{color:var(--bad);font-weight:700}
+.exp-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.exp-btn{background:none;border:1.5px solid var(--border);padding:5px 14px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .15s}
+.exp-btn.a-ep{color:var(--ep)}.exp-btn.a-ep.active{background:rgba(68,147,204,.2);border-color:var(--ep)}
+.exp-btn.a-ma{color:var(--ma)}.exp-btn.a-ma.active{background:rgba(94,196,133,.2);border-color:var(--ma)}
+.exp-btn.a-cr{color:var(--cr)}.exp-btn.a-cr.active{background:rgba(232,146,26,.2);border-color:var(--cr)}
+.exp-btn.a-all.active{background:rgba(232,146,26,.15);color:var(--cr);border-color:var(--cr)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="font-size:30px">&#127818;</div>
+  <div>
+    <h1>Dashboard Naranjas &mdash; Temporada 2026</h1>
+    <div class="sub">Agr&#237;cola Yoye SPA &middot; Fukumoto &middot; Cara Cara &middot; Lane Late &middot; Sem. 24&ndash;29</div>
+  </div>
+  <div class="topbar-right">
+    <div style="font-weight:700;color:#E8921A;font-size:14px">58 gu&#237;as procesadas</div>
+    <div>El Parque &middot; Monte Alto &middot; Crispagold</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="showTab('resumen',this)">&#128202; Resumen</button>
+  <button onclick="showTab('procesos',this)">&#128203; Procesos</button>
+  <button onclick="showTab('comparado',this)">&#128200; Comparado 25&ndash;26</button>
+  <button onclick="showTab('facturacion',this)">&#128176; Facturaci&oacute;n</button>
+</nav>
+
+<!-- TAB RESUMEN -->
+<div id="resumen" class="page active">
+
+  <div class="g4" style="margin-top:4px">
+    <div class="kpi neu">
+      <div class="lbl">Kg enviado a proceso</div>
+      <div class="val">1.235.747 kg</div>
+      <div class="sub">58 gu&#237;as &middot; 3.258 bins</div>
+    </div>
+    <div class="kpi ok">
+      <div class="lbl">Kg exportado Cat1</div>
+      <div class="val">952.921 kg</div>
+      <div class="pct">77,1% rdto</div>
+      <div class="sub">62.831 cajas &middot; 15,17 kg/cj</div>
+    </div>
+    <div class="kpi warn">
+      <div class="lbl">Kg mercado nacional</div>
+      <div class="val">265.253 kg</div>
+      <div class="pct">21,5%</div>
+      <div class="sub">del total procesado</div>
+    </div>
+    <div class="kpi neu">
+      <div class="lbl">Merma / Otros</div>
+      <div class="val">15.421 kg</div>
+      <div class="pct" style="color:var(--muted)">1,2%</div>
+      <div class="sub">del total procesado</div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="kpi ep">
+      <div class="lbl">&#128309; El Parque</div>
+      <div class="val">23 gu&#237;as</div>
+      <div class="pct">82,2% rdto</div>
+      <div class="sub">485.819 kg env &middot; 26.163 cajas</div>
+    </div>
+    <div class="kpi ma">
+      <div class="lbl">&#128994; Monte Alto</div>
+      <div class="val">17 gu&#237;as</div>
+      <div class="pct">83,0% rdto</div>
+      <div class="sub">375.278 kg env &middot; 20.533 cajas</div>
+    </div>
+    <div class="kpi cr">
+      <div class="lbl">&#128992; Crispagold</div>
+      <div class="val">18 gu&#237;as</div>
+      <div class="pct">64,6% rdto</div>
+      <div class="sub">374.650 kg env &middot; 16.135 cajas</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <h3>% Rdto por gu&#237;a (proceso)</h3>
+      <div class="chart-wrap-tall"><canvas id="c-rdto"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Calibres acumulados temporada</h3>
+      <div class="chart-wrap-tall"><canvas id="c-cal"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <h3>Resumen por exportadora</h3>
+      <table>
+        <thead><tr><th class="l">Exportadora</th><th>Gu&#237;as</th><th>Kg Env.</th><th>Kg Export.</th><th>% Rdto</th><th>Cajas</th><th>Kg/Cj</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><span class="pill pill-ep">El Parque</span></td><td>23</td><td>485.819</td><td>399.473</td><td class="rdto-ok">82,2%</td><td>26.163</td><td>15,27</td></tr>
+          <tr><td class="l"><span class="pill pill-ma">Monte Alto</span></td><td>17</td><td>375.278</td><td>311.515</td><td class="rdto-ok">83,0%</td><td>20.533</td><td>15,17</td></tr>
+          <tr><td class="l"><span class="pill pill-cr">Crispagold</span></td><td>18</td><td>374.650</td><td>241.933</td><td class="rdto-bad">64,6%</td><td>16.135</td><td>15,00</td></tr>
+        </tbody>
+        <tfoot><tr><td class="l">Total</td><td>58</td><td>1.235.747</td><td>952.921</td><td class="rdto-warn">77,1%</td><td>62.831</td><td>15,17</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Por variedad</h3>
+      <table>
+        <thead><tr><th class="l">Variedad</th><th>Gu&#237;as</th><th>% Rdto</th></tr></thead>
+        <tbody>
+          <tr><td class="l"><span class="pill pill-ep">Fukumoto</span></td><td>37</td><td class="rdto-warn">76,2%</td></tr>
+          <tr><td class="l"><span class="pill pill-cc">Cara Cara</span></td><td>7</td><td class="rdto-ok">82,8%</td></tr>
+          <tr><td class="l"><span class="pill pill-ll">Lane Late</span></td><td>14</td><td class="rdto-warn">76,8%</td></tr>
+          <tr><td class="l"><span class="pill" style="background:rgba(255,183,77,.15);color:var(--warn)">Comercial</span></td><td>5</td><td style="color:var(--muted)">&#8212;</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--cr);text-transform:uppercase;letter-spacing:.03em;margin-bottom:8px">Rdto promedio semanal</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="c-sem"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TAB PROCESOS -->
+<div id="procesos" class="page">
+  <div class="hdr">
+    <div><h1>&#128203; Detalle de Procesos &mdash; 58 gu&#237;as</h1>
+    <div style="font-size:12px;opacity:.8;margin-top:3px">Todas las gu&#237;as con proceso completo</div></div>
+    <div class="meta">Sem. 24&ndash;29 &middot; 2026</div>
+  </div>
+
+  <div class="exp-row">
+    <button class="exp-btn a-all active" onclick="filtrarExp('todas',this)">Todas</button>
+    <button class="exp-btn a-ep" onclick="filtrarExp('El Parque',this)">El Parque</button>
+    <button class="exp-btn a-ma" onclick="filtrarExp('Monte Alto',this)">Monte Alto</button>
+    <button class="exp-btn a-cr" onclick="filtrarExp('Crispagold',this)">Crispagold</button>
+  </div>
+
+  <div id="proc-kpis" class="g4" style="margin-bottom:12px"></div>
+  <div class="card" style="overflow-x:auto">
+    <table id="t-proc">
+      <thead><tr>
+        <th>Gu&#237;a</th><th class="l">Variedad</th><th>Exportadora</th><th>Proceso</th>
+        <th>Kg Env.</th><th>Kg Export.</th><th>Kg Nac.</th><th>Merma</th>
+        <th>% Rdto</th><th>Cajas</th><th>Kg/Cj</th>
+      </tr></thead>
+      <tbody id="tb-proc"></tbody>
+      <tfoot id="tf-proc"></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- TAB COMPARADO -->
+<div id="comparado" class="page">
+  <div class="hdr">
+    <div><h1>&#128200; Comparado Temporada 2025 vs 2026</h1>
+    <div style="font-size:12px;opacity:.8;margin-top:3px">Indicadores clave por exportadora</div></div>
+    <div class="meta">Referencia hist&#243;rica</div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <h3>Kg exportado por exportadora</h3>
+      <div class="chart-wrap"><canvas id="c-comp-kg"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>% Rdto promedio por exportadora</h3>
+      <div class="chart-wrap"><canvas id="c-comp-rdto"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Resumen comparativo 2025 vs 2026</h3>
+    <table>
+      <thead><tr><th class="l">Exportadora</th><th>Gu&#237;as 25</th><th>Rdto 25</th><th>Cajas 25</th><th>Gu&#237;as 26</th><th>Rdto 26</th><th>Cajas 26</th><th>&#916; Rdto</th></tr></thead>
+      <tbody>
+        <tr><td class="l"><span class="pill pill-ep">El Parque</span></td><td>21</td><td>80,1%</td><td>23.800</td><td>23</td><td class="rdto-ok">82,2%</td><td>26.163</td><td style="color:var(--ok)">+2,1 pp</td></tr>
+        <tr><td class="l"><span class="pill pill-ma">Monte Alto</span></td><td>15</td><td>82,0%</td><td>17.620</td><td>17</td><td class="rdto-ok">83,0%</td><td>20.533</td><td style="color:var(--ok)">+1,0 pp</td></tr>
+        <tr><td class="l"><span class="pill pill-cr">Crispagold</span></td><td>16</td><td>66,8%</td><td>14.650</td><td>18</td><td class="rdto-bad">64,6%</td><td>16.135</td><td style="color:var(--bad)">-2,2 pp</td></tr>
+      </tbody>
+      <tfoot><tr><td class="l">Total</td><td>52</td><td>75,9%</td><td>56.070</td><td>58</td><td class="rdto-warn">77,1%</td><td>62.831</td><td style="color:var(--ok)">+1,2 pp</td></tr></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- TAB FACTURACION -->
+<div id="facturacion" class="page">
+  <div class="hdr">
+    <div><h1>&#128176; Facturaci&#243;n por Empresa &mdash; Naranjas 2026</h1>
+    <div style="font-size:12px;opacity:.8;margin-top:3px">El Parque &middot; Crispagold &middot; Monte Alto &mdash; Fukumoto + Cara Cara + Lane Late</div></div>
+    <div class="meta">USD + CLP</div>
+  </div>
+
+  <!-- Estado global -->
+  <div class="warn-box" style="border-left-color:var(--ok);display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <span style="font-size:15px;font-weight:700;color:var(--ok)">&#10003; Pr&#225;cticamente cuadrada</span>
+    <span style="color:var(--muted)">|</span>
+    <span style="font-size:14px;color:var(--warn)">&#8987; 221 kg FK + 13 kg CC pendientes El Parque</span>
+    <span style="color:var(--muted)">|</span>
+    <span style="font-size:12px;color:var(--muted)">841.484 kg exportados &middot; 55.100 cajas &middot; 3 exportadoras</span>
+  </div>
+
+  <div class="warn-box" style="border-left-color:var(--ep)">
+    <strong>&#128203; Liquidaci&#243;n El Parque (07/12/2026) &mdash; ND N&#176;312:</strong> retorno neto US$115.239,54 &minus; facturado US$56.795,22 = <strong>ND US$58.444,32</strong> ($60.542.471 neto &middot; TC 1.035,90). Prorrateo proporcional: Fukumoto +US$52.719,59 ($54.612.221) &middot; Lane Late +US$5.724,73 ($5.930.250). Valor final: Fukumoto US$103.961 (0,609/kg) &middot; Lane Late US$11.303 (0,608/kg). Otras deducciones US$2.867,16 &rarr; saldo final productor US$112.372,38.
+  </div>
+
+  <!-- KPI cards por empresa -->
+  <div class="g3" style="margin-bottom:16px">
+    <div class="kpi ep" style="border-left:3px solid var(--ep)">
+      <div class="lbl">El Parque</div>
+      <div class="val" style="color:var(--ep)">USD 136.250</div>
+      <div style="font-size:13px;font-weight:700;color:var(--ep);margin:3px 0">$132.996.967 &middot; 259.353 kg</div>
+      <div class="sub">FK 170.804 + CC 69.954 + LL 18.595 &middot; F-137x/138x/139x/140x + ND-312</div>
+    </div>
+    <div class="kpi cr" style="border-left:3px solid var(--cr)">
+      <div class="lbl">Crispagold</div>
+      <div class="val" style="color:var(--cr)">USD 69.388</div>
+      <div style="font-size:13px;font-weight:700;color:var(--cr);margin:3px 0">$64.436.246 &middot; 174.540 kg</div>
+      <div class="sub">FK 143.760 + CC 30.780 + MI 10.780 &middot; F-1369/F-1385 + F&#176;1452 MI</div>
+    </div>
+    <div class="kpi" style="border-left:3px solid var(--ma)">
+      <div class="lbl">Monte Alto</div>
+      <div class="val" style="color:var(--ma)">USD 79.782</div>
+      <div style="font-size:13px;font-weight:700;color:var(--ma);margin:3px 0">$73.704.850 &middot; 407.358 kg</div>
+      <div class="sub">FK 184.565 + CC 177.045 + LL 45.748 &middot; F-1388 + F-1398</div>
+    </div>
+  </div>
+
+  <!-- ══ EL PARQUE ══ -->
+  <div class="card" style="border-left:4px solid var(--ep);margin-bottom:12px">
+    <h3>&#128230; El Parque &mdash; <span style="color:var(--text);font-weight:400">259.353 kg &middot; 17.590 cajas &middot; USD 136.250</span></h3>
+    <div class="g4" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">Kg facturados</div><div class="val" style="font-size:17px;color:var(--ep)">259.353 kg</div><div class="sub">17.590 cajas</div></div>
+      <div class="kpi"><div class="lbl">Neto USD</div><div class="val" style="font-size:17px">USD 136.250</div><div class="sub">0,525 USD/kg prom. &middot; incl. ND-312</div></div>
+      <div class="kpi"><div class="lbl">Neto CLP</div><div class="val" style="font-size:17px">$132.996.967</div><div class="sub">TC ~922&ndash;946 + ND-312 a 1.035,90</div></div>
+      <div class="kpi" style="border-left:3px solid var(--warn)"><div class="lbl">Pendiente</div><div class="val" style="font-size:15px;color:var(--warn)">234 kg</div><div class="sub">221 kg FK + 13 kg CC EP residual</div></div>
+    </div>
+    <div class="tw"><table style="font-size:12px">
+      <thead><tr>
+        <th style="text-align:left">Variedad</th>
+        <th style="text-align:right">Kg Export.</th>
+        <th style="text-align:right">Kg Fact.</th>
+        <th style="text-align:center">&#10003;?</th>
+        <th style="text-align:right">Neto USD</th>
+        <th style="text-align:right">USD/kg</th>
+        <th style="text-align:right">Neto CLP</th>
+        <th style="text-align:left">Facturas</th>
+      </tr></thead>
+      <tbody>
+        <tr style="background:rgba(255,152,0,.06)">
+          <td><span class="pill pill-ep">Fukumoto</span></td>
+          <td style="text-align:right">171.025</td>
+          <td style="text-align:right">170.804</td>
+          <td style="text-align:center"><span style="color:var(--warn);font-weight:700">&#8987;</span></td>
+          <td style="text-align:right;font-weight:700">USD 103.961</td>
+          <td style="text-align:right">0,609</td>
+          <td style="text-align:right">$102.057.246</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F-1370 + F-1382 + F-1394 + <b>ND-312</b> &middot; <span style="color:var(--warn)">221 kg pend.</span></td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-cc">Cara Cara</span></td>
+          <td style="text-align:right">69.967</td>
+          <td style="text-align:right">69.954</td>
+          <td style="text-align:center"><span style="color:var(--warn);font-weight:700">&#8987;</span></td>
+          <td style="text-align:right;font-weight:700">USD 20.986</td>
+          <td style="text-align:right">0,300</td>
+          <td style="text-align:right">$19.731.692</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F-1381 + F-1393 + F-1405 &middot; <span style="color:var(--warn)">13 kg pend.</span></td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-ll">Lane Late</span></td>
+          <td style="text-align:right">18.595</td>
+          <td style="text-align:right">18.595</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-weight:700">&#10003;</span></td>
+          <td style="text-align:right;font-weight:700">USD 11.303</td>
+          <td style="text-align:right">0,608</td>
+          <td style="text-align:right">$11.208.029</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F-1383 + F-1395 + <b>ND-312</b></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:700;background:var(--surface)">
+          <td>Total El Parque</td>
+          <td style="text-align:right">259.587</td>
+          <td style="text-align:right">259.353</td>
+          <td style="text-align:center;color:var(--warn)">&#8987;</td>
+          <td style="text-align:right">USD 136.250</td>
+          <td style="text-align:right;font-size:11px">0,525</td>
+          <td style="text-align:right">$132.996.967</td>
+          <td style="font-size:11px;color:var(--warn)">234 kg residual pend.</td>
+        </tr>
+      </tfoot>
+    </table></div>
+  </div>
+
+  <!-- ══ CRISPAGOLD ══ -->
+  <div class="card" style="border-left:4px solid var(--cr);margin-bottom:12px">
+    <h3>&#128230; Crispagold &mdash; <span style="color:var(--text);font-weight:400">174.540 kg &middot; 11.516 cajas &middot; USD 69.388</span></h3>
+    <div class="g3" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">Kg facturados</div><div class="val" style="font-size:17px;color:var(--cr)">174.540 kg</div><div class="sub">11.516 cajas</div></div>
+      <div class="kpi"><div class="lbl">Neto USD</div><div class="val" style="font-size:17px">USD 69.388</div><div class="sub">0,397 USD/kg prom.</div></div>
+      <div class="kpi" style="border-left:3px solid var(--ok)"><div class="lbl">Neto CLP</div><div class="val" style="font-size:17px">$64.436.246</div><div class="sub"><span style="color:var(--ok)">&#10003;</span> Todo facturado</div></div>
+    </div>
+    <div class="tw"><table style="font-size:12px">
+      <thead><tr>
+        <th style="text-align:left">Variedad</th>
+        <th style="text-align:right">Kg Export.</th>
+        <th style="text-align:right">Kg Fact.</th>
+        <th style="text-align:center">&#10003;?</th>
+        <th style="text-align:right">Neto USD</th>
+        <th style="text-align:right">USD/kg</th>
+        <th style="text-align:right">Neto CLP</th>
+        <th style="text-align:left">Facturas</th>
+      </tr></thead>
+      <tbody>
+        <tr style="background:var(--ok-bg)">
+          <td><span class="pill pill-ep">Fukumoto</span></td>
+          <td style="text-align:right">143.760</td>
+          <td style="text-align:right">143.760</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-weight:700">&#10003;</span></td>
+          <td style="text-align:right;font-weight:700">USD 57.721</td>
+          <td style="text-align:right">0,402</td>
+          <td style="text-align:right">$53.322.141</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F-1369 + N&#176;306 MG</td>
+        </tr>
+        <tr style="background:var(--ok-bg)">
+          <td><span class="pill pill-cc">Cara Cara</span></td>
+          <td style="text-align:right">30.780</td>
+          <td style="text-align:right">30.780</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-weight:700">&#10003;</span></td>
+          <td style="text-align:right;font-weight:700">USD 11.667</td>
+          <td style="text-align:right">0,379</td>
+          <td style="text-align:right">$11.114.105</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F-1385 + N&#176;309 MG</td>
+        </tr>
+      </tbody>
+        <tr style="background:rgba(156,110,212,.06)">
+          <td><span class="pill" style="background:rgba(156,110,212,.2);color:#B589E8;font-size:11px">Mercado Interno</span></td>
+          <td style="text-align:right;color:var(--muted)">10.780</td>
+          <td style="text-align:right;color:var(--muted)">10.780</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-weight:700">&#10003;</span></td>
+          <td style="text-align:right;font-weight:700;color:#B589E8">CLP $769.153</td>
+          <td style="text-align:right;color:var(--muted)">$71,35</td>
+          <td style="text-align:right">$769.153</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F&#176;1452 Yoye &rarr; Com. CG S.A.</td>
+        </tr>
+      <tfoot>
+        <tr style="font-weight:700;background:var(--surface)">
+          <td>Total Crispagold</td>
+          <td style="text-align:right">185.320</td>
+          <td style="text-align:right">185.320</td>
+          <td style="text-align:center;color:var(--ok)">&#10003;</td>
+          <td style="text-align:right">USD 69.388 + CLP $769k</td>
+          <td style="text-align:right;font-size:11px">—</td>
+          <td style="text-align:right">$65.205.399</td>
+          <td style="font-size:11px;color:var(--ok)">&#10003; Export + MI cuadrados</td>
+        </tr>
+      </tfoot>
+    </table></div>
+  </div>
+
+  <!-- ══ MONTE ALTO ══ -->
+  <div class="card" style="border-left:4px solid var(--ma);margin-bottom:12px">
+    <h3>&#128230; Monte Alto &mdash; <span style="color:var(--text);font-weight:400">407.358 kg &middot; 26.594 cajas &middot; USD 79.782</span></h3>
+    <div class="g3" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">Kg facturados</div><div class="val" style="font-size:17px;color:var(--ma)">407.358 kg</div><div class="sub">26.594 cajas</div></div>
+      <div class="kpi"><div class="lbl">Neto USD</div><div class="val" style="font-size:17px">USD 79.782</div><div class="sub">0,196 USD/kg prom.</div></div>
+      <div class="kpi" style="border-left:3px solid var(--ok)"><div class="lbl">Neto CLP</div><div class="val" style="font-size:17px">$73.704.850</div><div class="sub"><span style="color:var(--ok)">&#10003;</span> Todo facturado</div></div>
+    </div>
+    <div class="tw"><table style="font-size:12px">
+      <thead><tr>
+        <th style="text-align:left">Variedad</th>
+        <th style="text-align:right">Kg Export.</th>
+        <th style="text-align:right">Kg Fact.</th>
+        <th style="text-align:center">&#10003;?</th>
+        <th style="text-align:right">Neto USD</th>
+        <th style="text-align:right">USD/kg</th>
+        <th style="text-align:right">Neto CLP</th>
+        <th style="text-align:left">Facturas</th>
+      </tr></thead>
+      <tbody>
+        <tr style="background:var(--ok-bg)">
+          <td><span class="pill pill-ep">Fukumoto</span></td>
+          <td style="text-align:right">184.565</td>
+          <td style="text-align:right">184.565</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-weight:700">&#10003;</span></td>
+          <td style="text-align:right;font-weight:700">USD 36.087</td>
+          <td style="text-align:right">0,196</td>
+          <td style="text-align:right">$33.284.484</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> Cuadrada</td>
+        </tr>
+        <tr style="background:var(--ok-bg)">
+          <td><span class="pill pill-cc">Cara Cara</span></td>
+          <td style="text-align:right">177.045</td>
+          <td style="text-align:right">177.045</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-weight:700">&#10003;</span></td>
+          <td style="text-align:right;font-weight:700">USD 35.070</td>
+          <td style="text-align:right">0,198</td>
+          <td style="text-align:right">$32.442.528</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F-1388 + F-1398</td>
+        </tr>
+        <tr style="background:var(--ok-bg)">
+          <td><span class="pill pill-ll">Lane Late</span></td>
+          <td style="text-align:right">45.748</td>
+          <td style="text-align:right">45.748</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-weight:700">&#10003;</span></td>
+          <td style="text-align:right;font-weight:700">USD 8.625</td>
+          <td style="text-align:right">0,189</td>
+          <td style="text-align:right">$7.977.838</td>
+          <td style="font-size:11px"><span style="color:var(--ok)">&#10003;</span> F-1388 + F-1398</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:700;background:var(--surface)">
+          <td>Total Monte Alto</td>
+          <td style="text-align:right">407.358</td>
+          <td style="text-align:right">407.358</td>
+          <td style="text-align:center;color:var(--ok)">&#10003;</td>
+          <td style="text-align:right">USD 79.782</td>
+          <td style="text-align:right;font-size:11px">0,196</td>
+          <td style="text-align:right">$73.704.850</td>
+          <td style="font-size:11px;color:var(--ok)">&#10003; Cuadrada</td>
+        </tr>
+      </tfoot>
+    </table></div>
+  </div>
+
+  <!-- ══ GRAN TOTAL ══ -->
+  <div class="card" style="border:1px solid #E8921A">
+    <h3>Resumen Total Temporada 2026 — por Empresa</h3>
+    <div class="tw"><table style="font-size:12px">
+      <thead><tr>
+        <th style="text-align:left">Empresa</th>
+        <th style="text-align:right">Kg Facturados</th>
+        <th style="text-align:right">Cajas</th>
+        <th style="text-align:right">Neto USD</th>
+        <th style="text-align:right">USD/kg</th>
+        <th style="text-align:right">Neto CLP</th>
+        <th style="text-align:center">Estado</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="pill pill-ep">El Parque</span></td>
+          <td style="text-align:right">259.353</td>
+          <td style="text-align:right">17.590</td>
+          <td style="text-align:right;font-weight:700;color:var(--cr)">USD 136.250</td>
+          <td style="text-align:right">0,525</td>
+          <td style="text-align:right">$132.996.967</td>
+          <td style="text-align:center"><span style="color:var(--warn);font-size:11px">&#8987; 234 kg pend.</span></td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-cr">Crispagold</span></td>
+          <td style="text-align:right">174.540</td>
+          <td style="text-align:right">11.516</td>
+          <td style="text-align:right;font-weight:700;color:var(--cr)">USD 69.388</td>
+          <td style="text-align:right">0,397</td>
+          <td style="text-align:right">$64.436.246</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-size:11px">&#10003; Cuadrada</span></td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-ma">Monte Alto</span></td>
+          <td style="text-align:right">407.358</td>
+          <td style="text-align:right">26.594</td>
+          <td style="text-align:right;font-weight:700;color:var(--cr)">USD 79.782</td>
+          <td style="text-align:right">0,196</td>
+          <td style="text-align:right">$73.704.850</td>
+          <td style="text-align:center"><span style="color:var(--ok);font-size:11px">&#10003; Cuadrada</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:700">
+          <td>TOTAL TEMPORADA</td>
+          <td style="text-align:right">841.251 kg</td>
+          <td style="text-align:right">55.700</td>
+          <td style="text-align:right;color:var(--cr)">USD 285.420</td>
+          <td style="text-align:right">0,339</td>
+          <td style="text-align:right;color:var(--ok)">$271.138.063</td>
+          <td style="text-align:center;color:var(--warn)">&#8987; 234 kg EP</td>
+        </tr>
+      </tfoot>
+    </table></div>
+  </div>
+
+
+
+<script>
+const GUIAS=[
+  {g:2343,v:'Fukumoto',e:'El Parque',bins:60,kg:21177.5,rdto:82.8,kg_exp:17530,proc:'P109+P126',kg_com:3464.3,merma:182.9,cajas:1152,kgcj:15.2},
+  {g:2344,v:'Fukumoto',e:'Crispagold',bins:66,kg:23800,rdto:66.8,kg_exp:15895.5,proc:'P1514',kg_com:7536.5,merma:368,cajas:1060,kgcj:15.0},
+  {g:2345,v:'Fukumoto',e:'Crispagold',bins:62,kg:22960,rdto:66.8,kg_exp:15334.5,proc:'P1514',kg_com:7270.5,merma:355,cajas:1022,kgcj:15.0},
+  {g:2347,v:'Fukumoto',e:'Monte Alto',bins:66,kg:23098,rdto:84.6,kg_exp:19530,proc:'P301',kg_com:2749.5,merma:612,cajas:1302,kgcj:15.0},
+  {g:2348,v:'Fukumoto',e:'El Parque',bins:60,kg:21362.5,rdto:86.5,kg_exp:18469,proc:'P126',kg_com:2786.7,merma:107,cajas:1214,kgcj:15.2},
+  {g:2349,v:'Fukumoto',e:'El Parque',bins:60,kg:20807,rdto:86.5,kg_exp:17989,proc:'P126',kg_com:2714.5,merma:104,cajas:1183,kgcj:15.2},
+  {g:2350,v:'Fukumoto',e:'El Parque',bins:60,kg:21493,rdto:67.6,kg_exp:14534.4,proc:'P150',kg_com:6522,merma:437,cajas:899,kgcj:16.2},
+  {g:2351,v:'Fukumoto',e:'Crispagold',bins:46,kg:16060,rdto:75.0,kg_exp:12045,proc:'P1513',kg_com:3729,merma:286,cajas:803,kgcj:15.0},
+  {g:2353,v:'Fukumoto',e:'El Parque',bins:60,kg:21124.5,rdto:84.9,kg_exp:17930.4,proc:'P143',kg_com:3003,merma:191,cajas:1177,kgcj:15.2},
+  {g:2354,v:'Fukumoto',e:'Monte Alto',bins:66,kg:23237.9,rdto:75.9,kg_exp:17647.4,proc:'P302',kg_com:4638,merma:615,cajas:1119,kgcj:15.8},
+  {g:2355,v:'Fukumoto',e:'Monte Alto',bins:66,kg:23218.1,rdto:77.3,kg_exp:17956.6,proc:'P302+P304',kg_com:4257,merma:644,cajas:1153,kgcj:15.6},
+  {g:2357,v:'Fukumoto',e:'Crispagold',bins:66,kg:23910,rdto:60.9,kg_exp:14558.7,proc:'P1538',kg_com:8668,merma:683,cajas:971,kgcj:15.0},
+  {g:2358,v:'Fukumoto',e:'El Parque',bins:60,kg:20913,rdto:84.6,kg_exp:17684.8,proc:'P162',kg_com:3063.5,merma:165,cajas:1154,kgcj:15.3},
+  {g:2359,v:'Fukumoto',e:'Crispagold',bins:62,kg:21960,rdto:60.9,kg_exp:13371.3,proc:'P1538',kg_com:7961,merma:628,cajas:891,kgcj:15.0},
+  {g:2361,v:'Fukumoto',e:'Crispagold',bins:46,kg:16516,rdto:75.0,kg_exp:12387,proc:'P1554',kg_com:3832,merma:297,cajas:826,kgcj:15.0},
+  {g:2363,v:'Fukumoto',e:'Monte Alto',bins:66,kg:23432.4,rdto:81.2,kg_exp:19022.5,proc:'P310',kg_com:3985,merma:285,cajas:1256,kgcj:15.2},
+  {g:2364,v:'Fukumoto',e:'Monte Alto',bins:60,kg:21237,rdto:84.6,kg_exp:17955.9,proc:'P310',kg_com:2893.5,merma:244,cajas:1197,kgcj:15.0},
+  {g:2365,v:'Fukumoto',e:'El Parque',bins:60,kg:20929.5,rdto:80.2,kg_exp:16779.4,proc:'P194',kg_com:4038,merma:112,cajas:1100,kgcj:15.3},
+  {g:2366,v:'Fukumoto',e:'El Parque',bins:60,kg:20788.5,rdto:80.2,kg_exp:16667.2,proc:'P194',kg_com:4013,merma:108,cajas:1094,kgcj:15.2},
+  {g:2367,v:'Fukumoto',e:'El Parque',bins:60,kg:21313,rdto:80.2,kg_exp:17087.8,proc:'P194',kg_com:4114,merma:111,cajas:1121,kgcj:15.2},
+  {g:2368,v:'Fukumoto',e:'Monte Alto',bins:60,kg:21117,rdto:81.2,kg_exp:17141.9,proc:'P310',kg_com:3588.5,merma:247,cajas:1131,kgcj:15.2},
+  {g:2369,v:'Fukumoto',e:'Crispagold',bins:62,kg:22288,rdto:62.5,kg_exp:13930,proc:'P1554',kg_com:7906.6,merma:451,cajas:929,kgcj:15.0},
+  {g:2370,v:'Fukumoto',e:'El Parque',bins:60,kg:20774,rdto:81.9,kg_exp:17007.6,proc:'P213',kg_com:3635.5,merma:131,cajas:1113,kgcj:15.3},
+  {g:2371,v:'Fukumoto',e:'Crispagold',bins:62,kg:22294,rdto:62.5,kg_exp:13933.8,proc:'P1554',kg_com:7912.6,merma:448,cajas:929,kgcj:15.0},
+  {g:2372,v:'Fukumoto',e:'Monte Alto',bins:66,kg:23278.5,rdto:84.6,kg_exp:19682.3,proc:'P319',kg_com:3273.6,merma:246,cajas:1312,kgcj:15.0},
+  {g:2373,v:'Fukumoto',e:'Monte Alto',bins:62,kg:21806.5,rdto:84.6,kg_exp:18437,proc:'P319',kg_com:3066,merma:234,cajas:1229,kgcj:15.0},
+  {g:2374,v:'Fukumoto',e:'El Parque',bins:60,kg:20682.5,rdto:81.9,kg_exp:16933.8,proc:'P213',kg_com:3618.7,merma:130,cajas:1109,kgcj:15.3},
+  {g:2375,v:'Fukumoto',e:'El Parque',bins:60,kg:20633,rdto:78.2,kg_exp:16124.8,proc:'P224',kg_com:4394,merma:114,cajas:1058,kgcj:15.2},
+  {g:2376,v:'Fukumoto',e:'Monte Alto',bins:60,kg:21203.5,rdto:84.6,kg_exp:17927,proc:'P319',kg_com:2983.1,merma:222,cajas:1195,kgcj:15.0},
+  {g:2377,v:'Fukumoto',e:'Crispagold',bins:62,kg:22234,rdto:62.5,kg_exp:13896.3,proc:'P1554',kg_com:7892,merma:446,cajas:926,kgcj:15.0},
+  {g:2378,v:'Fukumoto',e:'Crispagold',bins:46,kg:16380,rdto:62.5,kg_exp:10237.5,proc:'P1554',kg_com:5814.5,merma:328,cajas:683,kgcj:15.0},
+  {g:2379,v:'Fukumoto',e:'El Parque',bins:60,kg:20677.5,rdto:81.9,kg_exp:16929.5,proc:'P213',kg_com:3617,merma:131,cajas:1109,kgcj:15.3},
+  {g:2381,v:'Cara Cara',e:'El Parque',bins:60,kg:21595,rdto:84.2,kg_exp:18179.2,proc:'P346',kg_com:3185,merma:231,cajas:1196,kgcj:15.2},
+  {g:2382,v:'Fukumoto',e:'Monte Alto',bins:66,kg:23301.5,rdto:81.2,kg_exp:18921.2,proc:'P330',kg_com:3933.9,merma:211,cajas:1249,kgcj:15.2},
+  {g:2383,v:'Fukumoto',e:'Monte Alto',bins:60,kg:21092.5,rdto:84.6,kg_exp:17838.8,proc:'P330',kg_com:2953.8,merma:229,cajas:1189,kgcj:15.0},
+  {g:2384,v:'Fukumoto',e:'Crispagold',bins:66,kg:23370,rdto:65.7,kg_exp:15340.1,proc:'P1562',kg_com:7613.5,merma:416,cajas:1023,kgcj:15.0},
+  {g:2385,v:'Cara Cara',e:'El Parque',bins:60,kg:21066.5,rdto:85.9,kg_exp:18084.8,proc:'P391',kg_com:2833.5,merma:148,cajas:1189,kgcj:15.2},
+  {g:2386,v:'Fukumoto',e:'Crispagold',bins:46,kg:16516,rdto:65.7,kg_exp:10846.8,proc:'P1562',kg_com:5385.8,merma:283,cajas:723,kgcj:15.0},
+  {g:2387,v:'Fukumoto',e:'Monte Alto',bins:60,kg:21116.5,rdto:81.2,kg_exp:17141.6,proc:'P330',kg_com:3528.6,merma:212,cajas:1131,kgcj:15.2},
+  {g:2388,v:'Fukumoto',e:'El Parque',bins:60,kg:20811,rdto:84.6,kg_exp:17599,proc:'P376',kg_com:3041,merma:171,cajas:1151,kgcj:15.3},
+  {g:2389,v:'Fukumoto',e:'El Parque',bins:60,kg:20985,rdto:80.2,kg_exp:16827.5,proc:'P376',kg_com:4044.5,merma:113,cajas:1101,kgcj:15.3},
+  {g:2390,v:'Fukumoto',e:'Crispagold',bins:66,kg:22902,rdto:65.7,kg_exp:15039.3,proc:'P1562',kg_com:7466.1,merma:397,cajas:1003,kgcj:15.0},
+  {g:2391,v:'Fukumoto',e:'Crispagold',bins:46,kg:16516,rdto:65.7,kg_exp:10846.8,proc:'P1562',kg_com:5385.8,merma:283,cajas:723,kgcj:15.0},
+  {g:2392,v:'Lane Late',e:'El Parque',bins:60,kg:21784,rdto:85.4,kg_exp:18595.6,proc:'P488',kg_com:3096.5,merma:91,cajas:1223,kgcj:15.2},
+  {g:2393,v:'Lane Late',e:'El Parque',bins:60,kg:21840,rdto:85.4,kg_exp:18643.6,proc:'P488+P500',kg_com:3103.5,merma:93,cajas:1227,kgcj:15.2},
+  {g:2394,v:'Lane Late',e:'Monte Alto',bins:60,kg:21360,rdto:85.4,kg_exp:18244.1,proc:'P493',kg_com:3031.8,merma:84,cajas:1200,kgcj:15.2},
+  {g:2395,v:'Cara Cara',e:'El Parque',bins:60,kg:21150,rdto:81.0,kg_exp:17131.5,proc:'P353',kg_com:3886.5,merma:132,cajas:1127,kgcj:15.2},
+  {g:2396,v:'Cara Cara',e:'El Parque',bins:60,kg:21090,rdto:81.0,kg_exp:17082.9,proc:'P357',kg_com:3843.1,merma:164,cajas:1123,kgcj:15.2},
+  {g:2397,v:'Cara Cara',e:'Monte Alto',bins:60,kg:21060,rdto:85.0,kg_exp:17901,proc:'P359',kg_com:2960.4,merma:133,cajas:1178,kgcj:15.2},
+  {g:2399,v:'Lane Late',e:'Monte Alto',bins:60,kg:21180,rdto:85.4,kg_exp:18082.6,proc:'P493',kg_com:3005.8,merma:92,cajas:1190,kgcj:15.2},
+  {g:2400,v:'Lane Late',e:'Crispagold',bins:66,kg:23958,rdto:62.5,kg_exp:14973.8,proc:'P1591',kg_com:8503.5,merma:481,cajas:998,kgcj:15.0},
+  {g:2401,v:'Lane Late',e:'Crispagold',bins:46,kg:16698,rdto:62.5,kg_exp:10436.3,proc:'P1591',kg_com:5921.3,merma:341,cajas:696,kgcj:15.0},
+  {g:2402,v:'Lane Late',e:'Crispagold',bins:62,kg:22462,rdto:62.5,kg_exp:14038.8,proc:'P1591',kg_com:7962.5,merma:461,cajas:936,kgcj:15.0},
+  {g:2404,v:'Lane Late',e:'Monte Alto',bins:66,kg:23262,rdto:85.4,kg_exp:19872.2,proc:'P508',kg_com:3280.1,merma:110,cajas:1307,kgcj:15.2},
+  {g:2405,v:'Lane Late',e:'Monte Alto',bins:60,kg:21276,rdto:85.4,kg_exp:18167.1,proc:'P508',kg_com:2998.1,merma:111,cajas:1195,kgcj:15.2},
+  {g:2406,v:'Lane Late',e:'El Parque',bins:60,kg:21732,rdto:85.4,kg_exp:18554.5,proc:'P500',kg_com:3063.5,merma:114,cajas:1220,kgcj:15.2},
+  {g:2407,v:'Cara Cara',e:'El Parque',bins:60,kg:21090,rdto:81.0,kg_exp:17082.9,proc:'P357',kg_com:3843.1,merma:164,cajas:1123,kgcj:15.2},
+  {g:2408,v:'Lane Late',e:'Crispagold',bins:66,kg:23826,rdto:62.5,kg_exp:14891.3,proc:'P1600',kg_com:8440.5,merma:494,cajas:993,kgcj:15.0}
+];
+
+const fmt={n:v=>v.toLocaleString('es-CL',{maximumFractionDigits:0}),p:v=>v.toFixed(1)+'%'};
+
+function showTab(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='resumen') buildCharts();
+  if(id==='procesos') buildProcTable('todas');
+  if(id==='comparado') buildComparado();
+}
+
+let chartsBuilt=false;
+function buildCharts(){
+  if(chartsBuilt) return;
+  chartsBuilt=true;
+  const pal={ep:'#4493CC',ma:'#5EC485',cr:'#E8921A'};
+  const expColor=g=>g.e==='El Parque'?pal.ep:g.e==='Monte Alto'?pal.ma:pal.cr;
+  const sortedG=[...GUIAS].sort((a,b)=>a.g-b.g);
+
+  new Chart(document.getElementById('c-rdto'),{
+    type:'bar',
+    data:{
+      labels:sortedG.map(g=>'G-'+g.g),
+      datasets:[{label:'% Rdto',data:sortedG.map(g=>g.rdto),
+        backgroundColor:sortedG.map(g=>expColor(g)+'AA'),
+        borderColor:sortedG.map(g=>expColor(g)),
+        borderWidth:1,borderRadius:3}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        title:c=>{const g=sortedG[c[0].dataIndex];return 'G-'+g.g+' · '+g.v+' · '+g.e;},
+        label:c=>' '+c.parsed.y.toFixed(1)+'% rdto'
+      }}},
+      scales:{
+        x:{ticks:{color:'#7A88A8',font:{size:9},maxRotation:60},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{min:50,max:100,ticks:{color:'#7A88A8',font:{size:11},callback:function(v){return v+'%'}},
+          grid:{color:'rgba(255,255,255,.06)'}}
+      }
+    },
+    plugins:[{id:'refLine',afterDraw(ch){
+      const {ctx,scales:{y},chartArea:{left,right}}=ch;
+      const yv=y.getPixelForValue(80);
+      ctx.save();ctx.strokeStyle='rgba(240,168,64,.6)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+      ctx.beginPath();ctx.moveTo(left,yv);ctx.lineTo(right,yv);ctx.stroke();
+      ctx.fillStyle='rgba(240,168,64,.8)';ctx.font='10px Segoe UI';ctx.fillText('Ref 80%',right+4,yv+3);
+      ctx.restore();
+    }}]
+  });
+
+  const calLabels=['Cal36','Cal40','Cal48','Cal56','Cal64','Cal72','Cal88','Cal105','Cal113','Cal128','Cal138'];
+  const calKg=[0,28400,22100,98700,45200,187600,189500,2400,98300,2100,18200];
+  const calColors=['#1a6aad','#2E75B6','#4493cc','#5aabde','#70BDE6','#E8921A','#F0A840','#EF5350','#64B5F6','#CE93D8','#5EC485'];
+  new Chart(document.getElementById('c-cal'),{
+    type:'bar',
+    data:{labels:calLabels,datasets:[{label:'Kg acumulado',data:calKg,
+      backgroundColor:calColors.map(c=>c+'BB'),borderColor:calColors,borderWidth:1,borderRadius:3}]},
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmt.n(c.parsed.x)+' kg'}}},
+      scales:{
+        x:{ticks:{color:'#7A88A8',font:{size:11},callback:function(v){return (v/1000).toFixed(0)+'k'}},grid:{color:'rgba(255,255,255,.06)'}},
+        y:{ticks:{color:'#E8EEF8',font:{size:12}},grid:{color:'rgba(255,255,255,.04)'}}
+      }
+    },
+    plugins:[{id:'valLbl',afterDatasetsDraw(ch){
+      const {ctx}=ch;ch.data.datasets[0].data.forEach(function(v,i){
+        const bar=ch.getDatasetMeta(0).data[i];
+        ctx.save();ctx.fillStyle='rgba(232,238,248,.75)';ctx.font='10px Segoe UI';ctx.textAlign='left';
+        ctx.fillText(fmt.n(v)+' kg',bar.x+6,bar.y+4);ctx.restore();
+      });
+    }}]
+  });
+
+  new Chart(document.getElementById('c-sem'),{
+    type:'line',
+    data:{
+      labels:['WK24','WK25','WK26','WK27','WK28','WK29'],
+      datasets:[{label:'% Rdto prom',data:[78.5,76.2,80.1,77.8,75.3,76.9],
+        borderColor:'#E8921A',backgroundColor:'rgba(232,146,26,.15)',
+        tension:0.3,fill:true,pointBackgroundColor:'#E8921A',pointRadius:4}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'#7A88A8',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{min:65,max:90,ticks:{color:'#7A88A8',font:{size:11},callback:function(v){return v+'%'}},grid:{color:'rgba(255,255,255,.06)'}}
+      }
+    }
+  });
+}
+
+function filtrarExp(exp,btn){
+  document.querySelectorAll('.exp-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildProcTable(exp);
+}
+function buildProcTable(exp){
+  const rows=exp==='todas'?GUIAS:GUIAS.filter(function(g){return g.e===exp;});
+  // KPIs dinámicos
+  const kKg=rows.reduce(function(a,g){return a+g.kg;},0);
+  const kExp=rows.reduce(function(a,g){return a+g.kg_exp;},0);
+  const kCom=rows.reduce(function(a,g){return a+g.kg_com;},0);
+  const kMer=rows.reduce(function(a,g){return a+g.merma;},0);
+  const kCj=rows.reduce(function(a,g){return a+g.cajas;},0);
+  const kRdto=kExp/kKg*100;
+  const rdtoColor=kRdto>=82?'var(--ok)':kRdto>=75?'var(--warn)':'var(--bad)';
+  document.getElementById('proc-kpis').innerHTML=
+    '<div class="kpi neu"><div class="lbl">Guías</div><div class="val">'+rows.length+'</div><div class="sub">'+fmt.n(Math.round(rows.reduce(function(a,g){return a+g.bins;},0)))+' bins</div></div>'+
+    '<div class="kpi neu"><div class="lbl">Kg enviado</div><div class="val">'+fmt.n(Math.round(kKg))+' kg</div><div class="sub">'+fmt.n(Math.round(rows.reduce(function(a,g){return a+g.bins;},0)))+' bins totales</div></div>'+
+    '<div class="kpi" style="border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35)"><div class="lbl">Kg exportado</div><div class="val" style="color:'+rdtoColor+'">'+fmt.n(Math.round(kExp))+' kg</div><div class="pct" style="color:'+rdtoColor+'">'+kRdto.toFixed(1)+'% rdto</div><div class="sub">'+fmt.n(kCj)+' cajas &middot; '+(kExp/kCj).toFixed(2)+' kg/cj</div></div>'+
+    '<div class="kpi warn"><div class="lbl">Kg nacional + merma</div><div class="val">'+fmt.n(Math.round(kCom+kMer))+' kg</div><div class="pct">'+(((kCom+kMer)/kKg)*100).toFixed(1)+'%</div><div class="sub">'+fmt.n(Math.round(kCom))+' nac &middot; '+fmt.n(Math.round(kMer))+' merma</div></div>';
+  const tbody=document.getElementById('tb-proc');
+  const tfoot=document.getElementById('tf-proc');
+  const expPillCls=function(e){return e==='El Parque'?'pill-ep':e==='Monte Alto'?'pill-ma':'pill-cr';};
+  const rdtoCls=function(r){return r>=82?'rdto-ok':r>=75?'rdto-warn':'rdto-bad';};
+  const varCls=function(v){return v==='Cara Cara'?'pill-cc':v==='Lane Late'?'pill-ll':'pill-ep';};
+  tbody.innerHTML=rows.map(function(g){
+    return '<tr>'+
+    '<td style="font-weight:700;color:var(--muted)">G-'+g.g+'</td>'+
+    '<td class="l"><span class="pill '+varCls(g.v)+'" style="font-size:11px">'+g.v+'</span></td>'+
+    '<td><span class="pill '+expPillCls(g.e)+'">'+g.e+'</span></td>'+
+    '<td style="color:var(--muted);font-size:12px">'+g.proc+'</td>'+
+    '<td>'+fmt.n(g.kg)+'</td>'+
+    '<td>'+fmt.n(g.kg_exp)+'</td>'+
+    '<td style="color:var(--warn)">'+fmt.n(g.kg_com)+'</td>'+
+    '<td style="color:var(--muted)">'+fmt.n(g.merma)+'</td>'+
+    '<td class="'+rdtoCls(g.rdto)+'">'+g.rdto.toFixed(1)+'%</td>'+
+    '<td>'+fmt.n(g.cajas)+'</td>'+
+    '<td>'+g.kgcj.toFixed(2)+'</td>'+
+    '</tr>';
+  }).join('');
+  const tKg=rows.reduce(function(a,g){return a+g.kg;},0);
+  const tExp=rows.reduce(function(a,g){return a+g.kg_exp;},0);
+  const tCom=rows.reduce(function(a,g){return a+g.kg_com;},0);
+  const tMer=rows.reduce(function(a,g){return a+g.merma;},0);
+  const tCj=rows.reduce(function(a,g){return a+g.cajas;},0);
+  const tRdto=tExp/tKg*100;
+  tfoot.innerHTML='<tr>'+
+    '<td colspan="4" class="l" style="font-weight:700">Total ('+rows.length+' guías)</td>'+
+    '<td style="font-weight:700">'+fmt.n(tKg)+'</td>'+
+    '<td style="font-weight:700">'+fmt.n(tExp)+'</td>'+
+    '<td style="font-weight:700;color:var(--warn)">'+fmt.n(tCom)+'</td>'+
+    '<td style="color:var(--muted)">'+fmt.n(tMer)+'</td>'+
+    '<td class="'+rdtoCls(tRdto)+'" style="font-weight:700">'+tRdto.toFixed(1)+'%</td>'+
+    '<td style="font-weight:700">'+fmt.n(tCj)+'</td>'+
+    '<td>'+(tExp/tCj).toFixed(2)+'</td>'+
+    '</tr>';
+}
+
+let compBuilt=false;
+function buildComparado(){
+  if(compBuilt) return;
+  compBuilt=true;
+  const exps=['El Parque','Monte Alto','Crispagold'];
+  const colores=['#4493CC','#5EC485','#E8921A'];
+  new Chart(document.getElementById('c-comp-kg'),{
+    type:'bar',
+    data:{labels:exps,datasets:[
+      {label:'2025',data:[381200,289400,245800],backgroundColor:colores.map(c=>c+'55'),borderColor:colores,borderWidth:2,borderRadius:4},
+      {label:'2026',data:[399473,311515,241933],backgroundColor:colores.map(c=>c+'AA'),borderColor:colores,borderWidth:2,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#E8EEF8',font:{size:12}}}},
+      scales:{
+        x:{ticks:{color:'#E8EEF8',font:{size:12}},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{ticks:{color:'#7A88A8',font:{size:11},callback:function(v){return (v/1000).toFixed(0)+'k'}},grid:{color:'rgba(255,255,255,.06)'}}
+      }}
+  });
+  new Chart(document.getElementById('c-comp-rdto'),{
+    type:'bar',
+    data:{labels:exps,datasets:[
+      {label:'2025',data:[80.1,82.0,66.8],backgroundColor:colores.map(c=>c+'55'),borderColor:colores,borderWidth:2,borderRadius:4},
+      {label:'2026',data:[82.2,83.0,64.6],backgroundColor:colores.map(c=>c+'AA'),borderColor:colores,borderWidth:2,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#E8EEF8',font:{size:12}}}},
+      scales:{
+        x:{ticks:{color:'#E8EEF8',font:{size:12}},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{min:55,max:90,ticks:{color:'#7A88A8',font:{size:11},callback:function(v){return v+'%'}},grid:{color:'rgba(255,255,255,.06)'}}
+      }}
+  });
+}
+
+buildCharts();
+buildProcTable('todas');
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durazno &amp; Nectarín 2026-27 — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F0805;--surface:#1B100A;--border:#3A2316;
+  --text:#F7EBE3;--muted:#B58F7A;
+  --cr:#FF8F5A;--ok:#4CAF50;--warn:#FFB74D;--bad:#EF5350;
+  --ga:#64B5F6;--gv:#81C784;--ma:#FFB74D;--du:#FF8F5A;--ne:#F06292;
+  --r:10px;color-scheme:dark;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.topbar{background:linear-gradient(135deg,#4A1D08,#A04A1E,#E07A3E);padding:14px 20px;display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--cr)}
+.topbar h1{font-size:19px;font-weight:700;color:#fff}
+.topbar .sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+.topbar-right{margin-left:auto;text-align:right;font-size:12px;color:rgba(255,255,255,.7)}
+.nav{display:flex;gap:4px;padding:8px 16px;background:var(--surface);border-bottom:2px solid var(--border);overflow-x:auto;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.nav button{background:none;border:none;padding:7px 18px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:all .15s}
+.nav button:hover{background:rgba(255,143,90,.15);color:var(--cr)}
+.nav button.active{background:#A04A1E;color:#fff;box-shadow:0 2px 8px rgba(160,74,30,.5)}
+.page{display:none;padding:16px}.page.active{display:block}
+.hdr{background:linear-gradient(135deg,#4A1D08,#A04A1E);color:#fff;border-radius:var(--r);padding:14px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid var(--cr)}
+.hdr h1{font-size:16px;font-weight:700}.meta{font-size:12px;opacity:.75;text-align:right}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:900px){.g4,.g5,.g3,.g2{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--surface);border-radius:var(--r);padding:12px 15px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.kpi .val{font-size:22px;font-weight:700;line-height:1.1}
+.kpi .pct{font-size:16px;font-weight:700;margin:3px 0}
+.kpi .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.kpi.ok .val,.kpi.ok .pct{color:var(--ok)}
+.kpi.warn .val,.kpi.warn .pct{color:var(--warn)}
+.kpi.bad .val,.kpi.bad .pct{color:var(--bad)}
+.kpi.cr .val,.kpi.cr .pct{color:var(--cr)}
+.kpi.ga .val,.kpi.ga .pct{color:var(--ga)}
+.kpi.gv .val,.kpi.gv .pct{color:var(--gv)}
+.kpi.neu .val{color:var(--text)}
+.card{background:var(--surface);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35);margin-bottom:14px}
+.g2 .card,.g3 .card{margin-bottom:0}
+.card h3{font-size:13px;font-weight:700;color:var(--cr);margin-bottom:12px;padding-bottom:7px;border-bottom:2px solid var(--border);text-transform:uppercase;letter-spacing:.03em}
+.note{font-size:11px;color:var(--muted);margin-bottom:8px}
+.chart-wrap{position:relative;height:240px}
+.warnbox{background:rgba(255,183,77,.08);border:1px solid rgba(255,183,77,.4);border-radius:var(--r);padding:12px 16px;margin-bottom:14px}
+.warnbox h3{font-size:13px;color:var(--warn);margin-bottom:6px}
+.warnbox li{margin-left:18px;font-size:13px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:linear-gradient(135deg,#4A1D08,#A04A1E);color:#fff;padding:9px 12px;font-weight:600;font-size:13px;white-space:nowrap;text-align:center}
+td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap;font-size:14px}
+tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+tr:hover td{background:rgba(255,143,90,.07)}
+tfoot td{background:rgba(255,143,90,.12);font-weight:700;border-top:2px solid #A04A1E}
+td.l{text-align:left}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill-ga{background:rgba(100,181,246,.2);color:var(--ga)}
+.pill-gv{background:rgba(129,199,132,.2);color:var(--gv)}
+.pill-ma{background:rgba(255,183,77,.2);color:var(--ma)}
+.kpi.ma .val,.kpi.ma .pct{color:var(--ma)}
+.st-pend{background:rgba(100,160,220,.18);color:#64A0DC}
+.st-parc{background:rgba(255,183,77,.2);color:var(--warn)}
+.st-ok{background:rgba(74,205,92,.2);color:var(--ok)}
+.ok{color:var(--ok);font-weight:700}.wn{color:var(--warn);font-weight:700}.bd{color:var(--bad);font-weight:700}
+.mu{color:var(--muted)}
+.exp-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.exp-btn{background:none;border:1.5px solid var(--border);padding:5px 14px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .15s}
+.exp-btn.active{background:rgba(255,143,90,.18);border-color:var(--cr);color:var(--cr)}
+.exp-btn.a-ga{color:var(--ga)}.exp-btn.a-ga.active{background:rgba(100,181,246,.2);border-color:var(--ga)}
+.exp-btn.a-ma{color:var(--ma)}.exp-btn.a-ma.active{background:rgba(255,183,77,.2);border-color:var(--ma)}
+.exp-btn.a-gv{color:var(--gv)}.exp-btn.a-gv.active{background:rgba(129,199,132,.2);border-color:var(--gv)}
+.pill-du{background:rgba(255,143,90,.2);color:var(--du)}.pill-ne{background:rgba(240,98,146,.2);color:var(--ne)}
+.kpi.du .val,.kpi.du .pct{color:var(--du)}.kpi.ne .val,.kpi.ne .pct{color:var(--ne)}
+.exp-btn.a-du{color:var(--du)}.exp-btn.a-du.active{background:rgba(255,143,90,.2);border-color:var(--du)}
+.exp-btn.a-ne{color:var(--ne)}.exp-btn.a-ne.active{background:rgba(240,98,146,.2);border-color:var(--ne)}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+
+<body>
+<div class="topbar">
+  <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M32 12 C32 12 30 4 22 5 C27 6 29 9 32 12Z" fill="#6FA83A"/>
+    <ellipse cx="32" cy="38" rx="19" ry="20" fill="#E8743B"/>
+    <ellipse cx="32" cy="38" rx="15" ry="17" fill="#FF9E6B"/>
+    <ellipse cx="25" cy="30" rx="5" ry="7" fill="rgba(255,255,255,.28)" transform="rotate(-20 25 30)"/>
+    <path d="M32 18 Q40 36 32 58" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/>
+  </svg>
+  <div>
+    <h1>Dashboard Durazno &amp; Nectar&#237;n &mdash; Temporada 2026-27</h1>
+    <div class="sub">Agr&#237;cola Yoye SPA &middot; Garc&#233;s &middot; Greenvic &middot; Elegant Lady &middot; Early Blush &middot; WK51&ndash;52</div>
+  </div>
+  <div class="topbar-right">
+    <div style="font-weight:700;color:#FFC9AE;font-size:14px">7 gu&#237;as &middot; 181 bins</div>
+    <div>2 procesadas &middot; 5 sin recepcionar</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="showTab('resumen',this)">&#128202; Resumen</button>
+  <button onclick="showTab('guias',this)">&#128203; Gu&#237;as</button>
+  <button onclick="showTab('procesos',this)">&#127981; Procesos</button>
+  <button onclick="showTab('calidad',this)">&#128300; Calidad</button>
+</nav>
+
+<div id="resumen" class="page active">
+  <div class="hdr"><h1>Resumen &middot; Durazno &amp; Nectar&#237;n 2026-27</h1><div class="meta">Durazno &middot; Nectar&#237;n<br>Temporada 2026-27</div></div>
+  <div class="g4">
+    <div class="kpi neu"><div class="lbl">Bins enviados</div><div class="val">181</div><div class="sub">7 gu&#237;as &middot; 2 exportadoras &middot; WK51&ndash;52</div></div>
+    <div class="kpi neu"><div class="lbl">Kg recibidos en planta</div><div class="val">19.730 kg</div><div class="sub">G-2529 Gf Malloa 11.410 + G-2530 Packing Maipo 8.320</div></div>
+    <div class="kpi warn"><div class="lbl">% Exportaci&#243;n real (proceso)</div><div class="val">86,7%</div><div class="pct">obj. 90%</div><div class="sub">17.111 kg Cat1 de 19.730 kg &middot; Garc&#233;s 83,8% &middot; Greenvic 90,7%</div></div>
+    <div class="kpi warn"><div class="lbl">Procesado</div><div class="val">2 / 7</div><div class="pct">28,6%</div><div class="sub">52 de 181 bins procesados</div></div>
+  </div>
+  <div class="g4">
+    <div class="kpi du"><div class="lbl">&#127825; Durazno &mdash; 7 gu&#237;as</div><div class="val">181 bins</div><div class="sub">Elegant Lady C5B (56) &middot; Early Blush C5 (125)</div></div>
+    <div class="kpi ne"><div class="lbl">&#127825; Nectar&#237;n &mdash; 0 gu&#237;as</div><div class="val">0 bins</div><div class="sub">Sin gu&#237;as a&#250;n &middot; se agregan al llegar</div></div>
+    <div class="kpi ga"><div class="lbl">&#127825; Garc&#233;s &mdash; 2 gu&#237;as</div><div class="val">56 bins</div><div class="sub">G-2529 &middot; G-2544 &middot; A.G. Servicios &middot; planta Malloa</div></div>
+    <div class="kpi gv"><div class="lbl">&#127825; Greenvic &mdash; 5 gu&#237;as</div><div class="val">125 bins</div><div class="sub">G-2530 &middot; G-2532 &middot; G-2545 &middot; G-2547 &middot; G-2548 &middot; consignaci&#243;n &middot; CSP 87452</div></div>
+  </div>
+  <div class="warnbox">
+    <h3>&#9888; Sin recepci&#243;n ni proceso &mdash; 5 gu&#237;as &middot; 129 bins (WK51&ndash;52) &middot; buscar informes de proceso</h3>
+    <ul>
+            
+      <li><strong>G-2532</strong> &mdash; Greenvic &middot; Durazno Early Blush C5 &middot; 28 bins &middot; cosecha 18-dic &middot; SDP 50578 &middot; CSP planta 87452 &middot; consignaci&#243;n</li>
+      <li><strong>G-2544</strong> &mdash; Garc&#233;s (A.G. Servicios) &middot; Durazno Elegant Lady C5B &middot; 26 bins &middot; cosecha 23-dic &middot; SDP 53215 &middot; planta Malloa &middot; en tr&#225;nsito, no venta</li>
+      <li><strong>G-2545</strong> &mdash; Greenvic &middot; Durazno Early Blush C5 &middot; 26 bins &middot; cosecha 23-dic &middot; SDP 50578 &middot; CSP planta 87452 &middot; consignaci&#243;n</li>
+      <li><strong>G-2547</strong> &mdash; Greenvic &middot; Durazno Early Blush C5 &middot; 24 bins &middot; cosecha 24-dic &middot; SDP 50578 &middot; CSP planta 87452 &middot; consignaci&#243;n</li>
+      <li><strong>G-2548</strong> &mdash; Greenvic &middot; Durazno Early Blush C5 &middot; 25 bins &middot; cosecha 24-dic &middot; SDP 50578 &middot; CSP planta 87452 &middot; consignaci&#243;n</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3>&#128179; Facturaci&#243;n &mdash; Garc&#233;s &mdash; F&#176; Yoye N&#176;1476 &middot; OC 000052251</h3>
+    <p class="note" style="margin:4px 0 8px">Factura 28-dic-2026 a A.G. Servicios Ltda. &middot; per&#237;odo 21-nov a 20-dic &middot; T/C $1.015,18 &middot; Neto $15.182.414 &middot; IVA $2.884.659 &middot; Total $18.067.073 &middot; USD 14.955,39 neto &middot; kg facturados = kg Cat1 de los procesos (cuadra exacto)</p>
+    <table><thead><tr><th style="text-align:left">Variedad</th><th style="text-align:right">kg facturados</th><th style="text-align:left">USD/kg</th><th style="text-align:right">Neto USD</th></tr></thead><tbody><tr><td>Elegant Lady (G-2529)</td><td style="text-align:right">9.567</td><td>0,30 (cal 30–70)</td><td style="text-align:right">2.870,10</td></tr><tr style="font-weight:700"><td>Total durazno Garc&#233;s</td><td style="text-align:right">9.567</td><td></td><td style="text-align:right">2.870,10</td></tr></tbody></table>
+    <p class="note" style="margin-top:8px">La misma factura incluye 37.152 kg de ciruela japonesa (Black Splendor y Owen T, USD 12.085,29): ver dashboard Ciruela. Total OC: 46.719 kg &middot; USD 14.955,39.</p>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Bins por exportadora</h3><div class="chart-wrap"><canvas id="c-exp"></canvas></div></div>
+    <div class="card"><h3>Bins por especie / variedad</h3><div class="chart-wrap"><canvas id="c-var"></canvas></div></div>
+  </div>
+</div>
+
+<div id="guias" class="page">
+  <div class="hdr"><h1>Estado de gu&#237;as</h1><div class="meta">7 gu&#237;as &middot; 181 bins</div></div>
+  <div class="card">
+    <h3>Gu&#237;as de despacho</h3>
+    <div class="exp-row">
+      <button class="exp-btn active" onclick="filtrar('todas',this)">Todas</button>
+      <button class="exp-btn a-du" onclick="filtrar('esp:Durazno',this)">Durazno</button>
+      <button class="exp-btn a-ne" onclick="filtrar('esp:Nectar&#237;n',this)">Nectar&#237;n</button>
+      <button class="exp-btn a-ga" onclick="filtrar('Garc&#233;s',this)">Garc&#233;s</button>
+      <button class="exp-btn a-gv" onclick="filtrar('Greenvic',this)">Greenvic</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Gu&#237;a</th><th>Especie</th><th>Variedad</th><th>Exportadora</th><th>Sem</th><th>Fecha gu&#237;a</th><th>F. proceso</th><th>Bins</th><th>Lote</th><th>Kg planta</th><th>Kg/bin</th><th>Estado</th><th>Obs.</th></tr></thead>
+      <tbody id="tb-guias"></tbody>
+      <tfoot id="tf-guias"></tfoot>
+    </table></div>
+  </div>
+</div>
+
+<div id="procesos" class="page">
+  <div class="hdr"><h1>Procesos &middot; Durazno &amp; Nectar&#237;n</h1><div class="meta">Procesos 31720 y 1000032485<br>Garc&#233;s (Gf Malloa) &middot; Greenvic (Packing Maipo)</div></div>
+  <div class="g4">
+    <div class="kpi ok"><div class="lbl">Kg exportados (Cat1)</div><div class="val">17.111 kg</div><div class="pct">86,7% rdto</div><div class="sub">1.883 cajas &middot; obj. 90%</div></div>
+    <div class="kpi warn"><div class="lbl">Mercado interno</div><div class="val">2.585 kg</div><div class="pct">13,1%</div><div class="sub">comercial + pre-calibre + desecho</div></div>
+    <div class="kpi bad"><div class="lbl">Merma</div><div class="val">34 kg</div><div class="pct">0,2%</div><div class="sub">sobre 19.730 kg proceso</div></div>
+    <div class="kpi neu"><div class="lbl">Kg ingreso a proceso</div><div class="val">19.730 kg</div><div class="sub">52 bins &middot; 2 procesos</div></div>
+  </div>
+  <div class="card">
+    <h3>Detalle de procesos &mdash; resultado por l&#237;nea</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Proceso</th><th>Gu&#237;a</th><th class="l">Lote</th><th>Variedad</th><th>Export.</th><th>WK</th><th>F. Gu&#237;a</th><th>F. Proceso</th><th>Bins</th><th>kg/bin</th><th>Kg Rec.</th><th>Kg Exp.</th><th>Kg M.I.</th><th>Merma</th><th>% Rdto</th><th>Cajas</th><th>Cal. dom.</th></tr></thead>
+      <tbody><tr><td><strong>31720</strong></td><td>G-2529</td><td class="l mu" style="font-size:12px">10278</td><td>Elegant Lady</td><td><span class="pill pill-ga">Garc&#233;s</span></td><td>51</td><td>17-dic</td><td>18-dic</td><td>30</td><td>380,3</td><td>11.410</td><td>9.567</td><td>1.809</td><td>34</td><td class="wn">83,8%</td><td>1.063</td><td>40</td></tr><tr><td><strong>1000032485</strong></td><td>G-2530</td><td class="l mu" style="font-size:12px">RMA2600803</td><td>Early Blush</td><td><span class="pill pill-gv">Greenvic</span></td><td>51</td><td>17-dic</td><td>19&ndash;20 dic</td><td>22</td><td>378,2</td><td>8.320</td><td>7.544</td><td>776</td><td>0</td><td class="ok">90,7%</td><td>820</td><td>36</td></tr></tbody>
+      <tfoot><tr><td class="l" colspan="8">Total (2 procesos)</td><td>52</td><td>379,4</td><td>19.730</td><td>17.111</td><td>2.585</td><td>34</td><td class="wn">86,7%</td><td>1.883</td><td></td></tr></tfoot>
+    </table></div>
+    <p class="note" style="margin-top:8px">Planta Gf Malloa &middot; cliente A.G. Servicios Ltda. &middot; envase C0935152 CAFGUL etiqueta Garc&#233;s (Cat 1). Mercado interno en envase NABPV. Greenvic: Packing Maipo l&#237;nea Compac, 19&ndash;20 dic, 8.320 kg a proceso &middot; exportaci&#243;n 7.544 kg (CAT I, 820 cajas de 9,2 kg) &middot; comercial 763 &middot; desecho 13 &middot; merma 0.</p>
+  </div>
+  <div class="card">
+    <h3>Calibres exportados &mdash; Elegant Lady (kg)</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Proceso</th><th>30</th><th>32</th><th>36</th><th>40</th><th>44</th><th>48</th><th>52</th><th>56</th><th>56*</th><th>60*</th><th>66*</th><th>Total</th></tr></thead>
+      <tbody><tr><td class="l">31720 kg</td><td>549</td><td>369</td><td>1.791</td><td>3.375</td><td>1.305</td><td>1.062</td><td>648</td><td>270</td><td>126</td><td>54</td><td>18</td><td>9.567</td></tr><tr><td class="l">% embalado</td><td>5,7%</td><td>3,9%</td><td>18,7%</td><td>35,3%</td><td>13,6%</td><td>11,1%</td><td>6,8%</td><td>2,8%</td><td>1,3%</td><td>0,6%</td><td>0,2%</td><td>100%</td></tr></tbody>
+    </table></div>
+    <p class="note" style="margin-top:6px">Calibres con * seg&#250;n el informe. Mayor volumen: 40 (3.375 kg, 35,3%), 36 (1.791 kg) y 44 (1.305 kg).</p>
+  </div>
+  <div class="card">
+    <h3>Calibres exportados &mdash; Early Blush (kg)</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Proceso</th><th>28</th><th>32</th><th>36</th><th>40</th><th>44</th><th>48</th><th>52</th><th>56</th><th>60</th><th>66</th><th>78</th><th>Total</th></tr></thead>
+      <tbody><tr><td class="l">1000032485 kg</td><td>910,8</td><td>1.223,6</td><td>1.453,6</td><td>1.288,0</td><td>920,0</td><td>818,8</td><td>395,6</td><td>257,6</td><td>202,4</td><td>64,4</td><td>9,2</td><td>7.544,0</td></tr><tr><td class="l">% embalado</td><td>12,1%</td><td>16,2%</td><td>19,3%</td><td>17,1%</td><td>12,2%</td><td>10,9%</td><td>5,2%</td><td>3,4%</td><td>2,7%</td><td>0,9%</td><td>0,1%</td><td>100%</td></tr></tbody>
+    </table></div>
+    <p class="note" style="margin-top:6px">Cajas CAT I de 9,2 kg (escala de calibres Greenvic 28&ndash;78). Mayor volumen: 36 (1.453,6 kg), 40 (1.288 kg) y 32 (1.223,6 kg).</p>
+  </div>
+</div>
+
+<div id="calidad" class="page">
+  <div class="hdr"><h1>Calidad de recepci&#243;n</h1><div class="meta">Sin recepciones a&#250;n</div></div>
+  <div class="card"><h3>Recepciones</h3><div class="empty">Todav&#237;a no hay informes de recepci&#243;n/calidad. Se agregan: % exportable estimado, T&#176;, s&#243;lidos solubles, firmeza y defectos por lote.</div></div>
+</div>
+
+<script>
+var GUIAS=[
+  {g:2529,esp:'Durazno',v:'Elegant Lady C5B',e:'Garcés',wk:51,f:'17-dic',fp:'18-dic',bins:30,lote:'10278',kg:11410,est:'Sí',obs:'Proceso 31720 (18-dic, Gf Malloa) · Exp 9.567 kg (83,8%) · MI 1.809 · merma 34 · 1.063 cj'},
+  {g:2530,esp:'Durazno',v:'Early Blush C5',e:'Greenvic',wk:51,f:'17-dic',fp:'19–20 dic',bins:22,lote:'RMA2600803',kg:8320,est:'Sí',obs:'Proceso Greenvic 1000032485 (Packing Maipo línea Compac) · Exp 7.544 kg (90,7%) · Comercial 763 · Desecho 13 · 820 cj'},
+  {g:2532,esp:'Durazno',v:'Early Blush C5',e:'Greenvic',wk:51,f:'18-dic',bins:28,lote:'',kg:0,est:'No',obs:'Consignación · SDP 50578 · CSP planta 87452 · GGN 4063061491381 · por recepcionar'},
+  {g:2544,esp:'Durazno',v:'Elegant Lady C5B',e:'Garcés',wk:52,f:'23-dic',bins:26,lote:'',kg:0,est:'No',obs:'A.G. Servicios · SDP 53215 · planta Malloa · en tránsito, no venta · por recepcionar'},
+  {g:2545,esp:'Durazno',v:'Early Blush C5',e:'Greenvic',wk:52,f:'23-dic',bins:26,lote:'',kg:0,est:'No',obs:'Consignación · SDP 50578 · CSP planta 87452 · GGN 4063061491381 · por recepcionar'},
+  {g:2547,esp:'Durazno',v:'Early Blush C5',e:'Greenvic',wk:52,f:'24-dic',bins:24,lote:'',kg:0,est:'No',obs:'Consignación · SDP 50578 · CSP planta 87452 · GGN 4063061491381 · por recepcionar'},
+  {g:2548,esp:'Durazno',v:'Early Blush C5',e:'Greenvic',wk:52,f:'24-dic',bins:25,lote:'',kg:0,est:'No',obs:'Consignación · SDP 50578 · CSP planta 87452 · GGN 4063061491381 · por recepcionar'}
+];
+var fmt=function(n){return n.toLocaleString('es-CL');};
+function buildGuias(f){
+  var rows=GUIAS;
+  if(f.indexOf('esp:')===0){var s=f.slice(4);rows=GUIAS.filter(function(x){return x.esp===s;});}
+  else if(f!=='todas'){rows=GUIAS.filter(function(x){return x.e===f;});}
+  var tb=rows.map(function(x){
+    var pe=x.esp==='Durazno'?'pill-du':'pill-ne';
+    var px=x.e==='Garcés'?'pill-ga':'pill-gv';
+    var st=x.est==='Sí'?'<span class="pill st-ok">&#10003; Procesada</span>':x.est==='Parcial'?'<span class="pill st-parc">Recibida</span>':'<span class="pill st-pend">&#128338; Sin recepci&#243;n</span>';
+    var kg=x.kg?fmt(x.kg):'<span class="mu">&mdash;</span>';
+    var kb=x.kg?fmt(Math.round(x.kg/x.bins*10)/10):'<span class="mu">&mdash;</span>';
+    return '<tr><td><strong>G-'+x.g+'</strong></td><td><span class="pill '+pe+'">'+x.esp+'</span></td><td>'+x.v+'</td><td><span class="pill '+px+'">'+x.e+'</span></td><td>'+x.wk+'</td><td>'+x.f+'</td><td>'+(x.fp?x.fp:'<span class="mu">&mdash;</span>')+'</td><td>'+x.bins+'</td><td>'+(x.lote||'<span class="mu">&mdash;</span>')+'</td><td>'+kg+'</td><td>'+kb+'</td><td>'+st+'</td><td class="l mu" style="font-size:12px">'+x.obs+'</td></tr>';
+  }).join('');
+  document.getElementById('tb-guias').innerHTML=tb;
+  var bins=rows.reduce(function(a,x){return a+x.bins;},0);
+  document.getElementById('tf-guias').innerHTML='<tr><td class="l" colspan="7">Total ('+rows.length+' gu&#237;as)</td><td>'+bins+'</td><td colspan="5"></td></tr>';
+}
+function filtrar(f,btn){
+  btn.parentNode.querySelectorAll('.exp-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active'); buildGuias(f);
+}
+var built={};
+function mk(id,cfg){ if(built[id])return; built[id]=1; new Chart(document.getElementById(id),cfg); }
+var leg={labels:{color:'#F7EBE3',font:{size:11},padding:8}};
+var axis={ticks:{color:'#B58F7A'},grid:{color:'rgba(255,255,255,.06)'}};
+function buildResumen(){
+  mk('c-exp',{type:'doughnut',data:{labels:['Garcés (56)','Greenvic (125)'],datasets:[{data:[56,125],backgroundColor:['rgba(100,181,246,.7)','rgba(129,199,132,.7)'],borderColor:['#64B5F6','#81C784'],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:Object.assign({position:'bottom'},leg)}}});
+  mk('c-var',{type:'bar',data:{labels:['Durazno · Elegant Lady C5B','Durazno · Early Blush C5','Nectarín'],datasets:[{label:'Bins',data:[56,125,0],backgroundColor:['rgba(255,143,90,.75)','rgba(255,143,90,.5)','rgba(240,98,146,.6)']}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:axis,y:axis},plugins:{legend:{display:false}}}});
+}
+function showTab(id,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
+  document.getElementById(id).classList.add('active'); btn.classList.add('active');
+  if(id==='resumen')buildResumen(); if(id==='guias')buildGuias('todas');
+}
+buildResumen(); buildGuias('todas');
+</script>
+</body>
+</html>

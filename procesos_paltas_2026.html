@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Paltas 2026 — Agrícola Yoye</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#4A9E5C;--green2:#3D8B4A;--green3:#2E7A42;
+  --bg:#080E08;--surface:#111A11;--border:#1E301E;
+  --text:#E8F4E8;--muted:#7A9870;
+  --ok:#4A9E5C;--ok-bg:rgba(74,158,92,.15);
+  --warn:#FFB74D;--warn-bg:color-mix(in srgb,#FFB74D 16%,#111A11);
+  --bad:#EF5350;--bad-bg:color-mix(in srgb,#EF5350 16%,#111A11);
+  --blue:#64B5F6;--purple:#CE93D8;
+  --r:10px;
+  color-scheme:dark;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+
+/* ── Topbar ── */
+.topbar{background:linear-gradient(135deg,#1B3A0A 0%,#3D7A1A 60%,#5A9E24 100%);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;}
+.topbar::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(80,140,30,.35) 18px,transparent 18px),radial-gradient(circle at 60% 70%,rgba(60,110,20,.3) 22px,transparent 22px),radial-gradient(circle at 80% 20%,rgba(90,150,35,.3) 14px,transparent 14px),radial-gradient(circle at 40% 80%,rgba(70,130,25,.25) 20px,transparent 20px);background-size:180px 120px;pointer-events:none;}
+.topbar .emoji{font-size:36px;margin-right:14px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.topbar h1{font-size:20px;font-weight:700;position:relative;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.topbar .sub{font-size:12px;opacity:.85;margin-top:3px;position:relative}
+.topbar-right{font-size:12px;text-align:right;opacity:.8;position:relative}
+
+/* ── Nav ── */
+.nav{display:flex;gap:4px;padding:8px 14px;background:var(--surface);border-bottom:3px solid var(--green3);overflow-x:auto;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.nav button{background:none;border:none;padding:7px 18px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:all .15s}
+.nav button:hover{background:rgba(94,196,94,.15);color:var(--green)}
+.nav button.active{background:var(--green3);color:#fff;box-shadow:0 2px 8px rgba(58,154,58,.4)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;margin-left:4px}
+.badge-a{background:rgba(94,196,94,.15);color:#82C99A}
+.badge-p{background:rgba(255,183,77,.1);color:#FFB74D}
+
+/* ── Pages ── */
+.page{display:none;padding:18px 20px}
+.page.active{display:block}
+
+/* ── Section header ── */
+.hdr{background:linear-gradient(135deg,var(--green) 0%,var(--green2) 100%);color:#fff;padding:13px 18px;border-radius:var(--r) var(--r) 0 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.hdr h1{font-size:16px;font-weight:700}
+.meta{font-size:12px;opacity:.8;white-space:nowrap}
+
+/* ── KPI grids ── */
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:10px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:10px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:14px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+
+/* ── KPI card ── */
+.kpi{background:var(--surface);border-radius:var(--r);padding:12px 15px;box-shadow:0 1px 4px rgba(0,0,0,.35);border:1px solid var(--border)}
+.kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.kpi .val{font-size:22px;font-weight:700;color:var(--green);line-height:1.1}
+.kpi .pct{font-size:15px;font-weight:700;margin:3px 0}
+.kpi .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.kpi.ok .pct{color:var(--ok)}.kpi.warn .pct{color:var(--warn)}.kpi.bad .pct{color:var(--bad)}
+.kpi.ok{border-left:3px solid var(--ok)}.kpi.warn{border-left:3px solid var(--warn)}.kpi.bad{border-left:3px solid var(--bad)}
+.kpi.neutral{border-left:3px solid var(--green3)}
+
+/* ── Cards ── */
+.card{background:var(--surface);border-radius:var(--r);padding:16px 18px;box-shadow:0 1px 5px rgba(0,0,0,.08);margin-bottom:14px;border:1px solid var(--border)}
+.card h3{font-size:13px;font-weight:700;color:var(--green);margin-bottom:12px;padding-bottom:7px;border-bottom:2px solid var(--border);text-transform:uppercase;letter-spacing:.03em}
+
+/* ── Tables ── */
+.tw{overflow-x:auto}
+#tprecios th,#tprecios td{padding:7px 6px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--green3);color:#fff;padding:9px 11px;font-weight:600;font-size:12px;white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:8px 11px;border-bottom:1px solid var(--border);white-space:nowrap}
+td:first-child{text-align:left}
+td:not(:first-child){text-align:right}
+tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+tr:hover td{background:rgba(94,196,94,.08)}
+tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px solid var(--green3)}
+
+/* ── Rdto color classes ── */
+.rdto-ok{color:var(--ok);font-weight:700}
+.rdto-warn{color:var(--warn);font-weight:700}
+.rdto-bad{color:var(--bad);font-weight:700}
+
+/* ── Mini rdto bar (inline) ── */
+.rdto-bar{display:inline-block;height:6px;border-radius:3px;vertical-align:middle;margin-left:5px}
+
+/* ── Pills ── */
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.ok{background:rgba(94,196,94,.2);color:#82C99A}
+.pill.pend{background:rgba(255,183,77,.2);color:#FFB74D}
+.pill.no{background:rgba(239,83,80,.2);color:#EF8E8C}
+.pill.fact{background:rgba(100,181,246,.2);color:#64B5F6}
+.pill.parc{background:rgba(206,147,216,.2);color:#CE93D8}
+.pill.nula{background:rgba(255,255,255,.1);color:#9E9E9E}
+
+/* ── Process summary table ── */
+.proc-summary td.pl{font-weight:600;color:var(--green);font-size:12px}
+.proc-summary td.g{color:var(--muted);font-size:12px}
+
+/* ── Boxes ── */
+.warn-box{background:rgba(94,196,94,.08);border-left:4px solid var(--green3);padding:12px 16px;border-radius:0 var(--r) var(--r) 0;font-size:13px;margin-bottom:16px;color:var(--text);line-height:1.6}
+.info-box{background:rgba(94,196,94,.08);border-left:4px solid var(--green3);padding:11px 15px;border-radius:0 var(--r) var(--r) 0;font-size:12.5px;color:var(--text);margin-top:10px}
+
+/* ── Progress ── */
+.progress-wrap{height:22px;background:var(--border);border-radius:11px;overflow:hidden;margin:8px 0}
+.progress-bar{height:100%;border-radius:11px;transition:width .3s;display:flex;align-items:center;padding-left:12px;font-size:11px;font-weight:700;color:#fff}
+
+/* ── Calibre price table ── */
+.cat-export td:first-child{font-weight:700;color:var(--ok)}
+.cat-2 td:first-child{color:var(--muted)}
+.cat-d td:first-child{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div style="display:flex;align-items:center">
+<span class="emoji">🥑</span>
+<div>
+<div class="topbar h1" style="font-size:18px;font-weight:700;position:relative;text-shadow:0 1px 3px rgba(0,0,0,.4)">Paltas 2026 — Agrícola Yoye SPA</div>
+<div class="sub">Temporada 2025-2026 · Hass · Exportadora: Agricom / Westfalia · Planta Polpaico</div>
+</div>
+</div>
+<div class="topbar-right">Dashboard procesos<br/>Actualizado 22/12/2026</div>
+</div>
+<div class="nav">
+<button class="active" onclick="showPage('overview',this)">📊 Resumen <span class="badge badge-p">23 activas</span></button>
+<button onclick="showPage('guias',this)">📋 Estado Guías</button>
+<button onclick="showPage('precios',this)">💲 MG Precios</button>
+<button onclick="showPage('facturacion',this)">💰 Facturación</button>
+<button onclick="showPage('calibres',this)">📦 Calibres</button>
+<button onclick="showPage('retornos',this)">🔄 Retornos <span class="badge badge-ok">8.085 kg rcbd.</span></button>
+</div>
+<!-- ═══ RESUMEN ═══ -->
+<div class="page active" id="overview">
+<div class="hdr">
+<div><h1>📊 Resumen — Paltas Hass 2026</h1>
+<div style="margin-top:4px;font-size:12px;opacity:.9">23 guías activas · 🚚 G-2538 (Dole, 47 bins) + G-2542 (Agricom, 28 bins) + G-2546 (Agricom, 26 bins) WK52 en tránsito · G-2528 (Dole) WK51 procesada GP-61056 · 12.216 kg → 10.613 kg Cat1 (86,9%) · 12 Agricom (WK40–42) + 2 Subsole (WK44) procesadas · G-2444 + G-2449 (Agricom) WK45 procesadas · G-2452 (Dole) WK45 · GP-60164 procesada · G-2514 y G-2517 (El Parque) WK50 procesadas (proceso 3529, prorrata por guía) · 17.222 kg → 14.886 kg Cat1 · G-2429 anulada</div></div>
+<div class="meta">Temporada 2026</div>
+</div>
+<div class="g4">
+<div class="kpi neutral">
+<div class="lbl">Kg ingreso planta (oficial)</div>
+<div class="val">272.028 kg</div>
+<div class="sub">616 bins · Agricom 202.875 + Subsole 26.363 + Dole 25.568 + El Parque 17.222</div>
+</div>
+<div class="kpi ok">
+<div class="lbl">Kg planta procesado</div>
+<div class="val">272.028 kg</div>
+<div class="pct">100%</div>
+<div class="sub">de lo recibido en planta · 19 procesos · 20 guías · sin pendientes de proceso (G-2538, G-2542 y G-2546 en tránsito)</div>
+</div>
+<div class="kpi ok">
+<div class="lbl">Kg exportables Cat1 (Agricom+Dole+El Parque)</div>
+<div class="val">220.498 kg</div>
+<div class="pct">89,8% rdto</div>
+<div class="sub">19.787 cajas · Kg/cj ~9,94</div>
+</div>
+<div class="kpi warn">
+<div class="lbl">Kg Mercado Nacional (Cat D)</div>
+<div class="val" style="color:var(--warn)">17.931 kg</div>
+<div class="pct">6,6%</div>
+<div class="sub">Agricom 13.998 + Dole 1.781 + El Parque 2.101 + Subsole 51 kg PROV</div>
+</div>
+<div class="kpi neutral" style="border-left-color:var(--purple)">
+<div class="lbl">Kg Cat 2F granel (retorno)</div>
+<div class="val" style="color:var(--purple)">1.428 kg</div>
+<div class="pct" style="color:var(--purple)">1,68%</div>
+<div class="sub">% sobre kg procesado · G-2424</div>
+</div>
+<div class="kpi bad">
+<div class="lbl">Merma / Otros</div>
+<div class="val" style="color:var(--bad)">~6.354 kg</div>
+<div class="pct">~2,3%</div>
+<div class="sub">Agricom ~5.135 + Dole 489 + El Parque 234 + Subsole 496 kg PROV</div>
+</div>
+<div class="kpi neutral">
+<div class="lbl">Cajas exportadas</div>
+<div class="val">19.787</div>
+<div class="sub">Agricom · El Parque 1.448 cj · Subsole PROV: 2.417 cj</div>
+</div>
+<div class="kpi warn">
+<div class="lbl">Cat D retornado ✓</div>
+<div class="val" style="color:var(--ok)">8.085 kg</div>
+<div class="sub">todo retornado a fundo · facturado en F°1442</div>
+</div>
+</div>
+<div class="card">
+<h3>Resumen de procesos recibidos</h3>
+<div class="tw"><table class="proc-summary">
+<thead><tr><th>Guía</th><th>PL / Lote</th><th>Exportadora</th><th>WK</th><th>Kg Planta</th><th>Kg Cat1</th><th>Cat D</th><th>Cajas</th><th>% Rdto</th><th>Factura</th></tr></thead>
+<tbody>
+<tr><td class="g">G-2421</td><td class="pl">PL-023244 · AGR-092874</td><td>Agricom</td><td>40</td><td>16.140</td><td>15.690</td><td>331</td><td>1.587</td><td class="rdto-ok">97,2%</td><td>F°1414</td></tr>
+<tr><td class="g">G-2422</td><td class="pl">PL-023253 · AGR-092972</td><td>Agricom</td><td>40</td><td>16.448</td><td>16.069</td><td>254</td><td>1.624</td><td class="rdto-ok">97,7%</td><td>F°1414</td></tr>
+<tr><td class="g">G-2424</td><td class="pl">PL-023272 · AGR-093000</td><td>Agricom</td><td>40</td><td>15.969</td><td>13.925</td><td>522</td><td>1.408</td><td class="rdto-warn">87,2%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2425</td><td class="pl">PL-023283 · AGR-093071</td><td>Agricom</td><td>40</td><td>8.130</td><td>6.333</td><td>1.745</td><td>640</td><td class="rdto-bad">77,9%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2426</td><td class="pl">PL-023295 · AGR-093079</td><td>Agricom</td><td>40</td><td>12.490</td><td>11.389</td><td>1.024</td><td>1.151</td><td class="rdto-ok">91,2%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2427</td><td class="pl">PL-023314 · AGR-093259</td><td>Agricom</td><td>41</td><td>15.924</td><td>14.701</td><td>1.129</td><td>1.486</td><td class="rdto-ok">92,3%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2428</td><td class="pl">PL-023329 · AGR-093323</td><td>Agricom</td><td>41</td><td>14.142</td><td>13.150</td><td>908</td><td>1.329</td><td class="rdto-ok">93,0%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2430</td><td class="pl">PL-023333 · AGR-093343</td><td>Agricom</td><td>41</td><td>13.235</td><td>12.334</td><td>822</td><td>1.246</td><td class="rdto-ok">93,2%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2431</td><td class="pl">PL-023340 · AGR-093394</td><td>Agricom</td><td>42</td><td>12.512</td><td>11.455</td><td>982</td><td>1.158</td><td class="rdto-ok">91,5%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2432</td><td class="pl">PL-023342 · AGR-093451</td><td>Agricom</td><td>42</td><td>17.550</td><td>16.954</td><td>565</td><td>1.713</td><td class="rdto-ok">96,6%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2433</td><td class="pl">PL-023346 · AGR-093457</td><td>Agricom</td><td>42</td><td>15.620</td><td>14.757</td><td>789</td><td>1.492</td><td class="rdto-ok">94,5%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2434</td><td class="pl">PL-023367 · AGR-093503</td><td>Agricom</td><td>42</td><td>12.030</td><td>11.048</td><td>920</td><td>1.116</td><td class="rdto-ok">91,8%</td><td>F°1442</td></tr>
+<tr><td class="g">G-2444</td><td class="pl">PL-023460 · AGR-094005</td><td>Agricom</td><td>45</td><td>17.515</td><td>15.771</td><td>1.580</td><td>1.484</td><td class="rdto-ok">90,0%</td><td>F°1455</td></tr>
+<tr><td class="g">G-2449</td><td class="pl">PL-023469 · AGR-094029</td><td>Agricom</td><td>45</td><td>15.170</td><td>12.597</td><td>2.427</td><td>1.160</td><td class="rdto-warn">83,0%</td><td>F°1455</td></tr>
+<tr style="background:rgba(100,181,246,.1)"><td class="g">G-2436</td><td class="pl" style="color:var(--blue)">INF-6676 PROV</td><td style="color:var(--blue)">Subsole</td><td>44</td><td>13.987</td><td style="color:var(--muted)">Supermc. 4.772</td><td>51</td><td>1.208</td><td class="rdto-bad" style="font-size:10px">19,3% ⚠️</td><td>F°1436</td></tr>
+<tr style="background:rgba(100,181,246,.1)"><td class="g">G-2438</td><td class="pl" style="color:var(--blue)">INF-6813 PROV</td><td style="color:var(--blue)">Subsole</td><td>44</td><td>12.376</td><td style="color:var(--muted)">Supermc. 324</td><td>—</td><td>1.209</td><td class="rdto-bad" style="font-size:10px">2,6% ⚠️</td><td>F°1441</td></tr>
+<tr><td class="g">G-2452</td><td class="pl">GP-60164</td><td>Dole Codegua</td><td>46</td><td>13.352</td><td>12.685</td><td>491</td><td>—</td><td class="rdto-ok">95,0%</td><td>F°1449</td></tr>
+<tr><td class="g">G-2528</td><td class="pl">GP-61056 · lote 325</td><td>Dole Codegua</td><td>51</td><td>12.216</td><td>10.613</td><td>1.290</td><td>—</td><td class="rdto-ok">86,9%</td><td>—</td></tr>
+<tr><td class="g">G-2514</td><td class="pl">Proc. 3529 · lote 2987 <span style="color:var(--muted);font-size:10px">(prorrata)</span></td><td>El Parque</td><td>50</td><td>8.771</td><td>7.582</td><td>1.070</td><td>737</td><td class="rdto-warn">86,4%</td><td>—</td></tr>
+<tr><td class="g">G-2517</td><td class="pl">Proc. 3529 · lote 2998 <span style="color:var(--muted);font-size:10px">(prorrata)</span></td><td>El Parque</td><td>50</td><td>8.451</td><td>7.305</td><td>1.031</td><td>711</td><td class="rdto-warn">86,4%</td><td>—</td></tr>
+</tbody>
+<tfoot><tr><th>Total</th><td></td><td></td><td></td><th>272.028 kg</th><th>220.498 kg</th><th>17.931 kg</th><th>19.787</th><th class="rdto-ok">89,8%</th><td></td></tr></tfoot>
+</table></div>
+</div>
+<div class="card">
+<h3>Avance de proceso</h3>
+<div style="font-size:12px;margin-bottom:6px;color:var(--muted)">Guías procesadas: <strong>20 / 23 activas</strong> · G-2528 (Dole) procesada GP-61056 · G-2538, G-2542 y G-2546 (WK52) en tránsito · 1 anulada (G-2429)</div>
+<div class="progress-wrap">
+<div class="progress-bar" style="width:87%;background:#3D7A1A">87% (20/23 activas)</div>
+</div>
+<div style="display:flex;gap:16px;font-size:10px;color:var(--muted);margin-top:5px">
+<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#3D7A1A;border-radius:2px;display:inline-block"></span>Procesado</span>
+<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:rgba(94,196,94,.12);border-radius:2px;display:inline-block"></span>Pendiente</span>
+</div>
+</div>
+<div class="card">
+<h3>Por Exportadora</h3>
+<div class="tw"><table>
+<thead><tr>
+<th>Exportadora</th><th>Planta</th><th>Guías</th><th>Bins</th><th>Kg planta<br><span style="font-size:9px;font-weight:400">(oficial · exportadora)</span></th><th>Kg guía<br><span style="font-size:9px;font-weight:400">(dato Yoye)</span></th><th>Kg export Cat1</th><th>% Rdto</th><th>Estado</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="font-weight:700">Agricom / Westfalia</td>
+<td>Polpaico</td><td>16</td><td>498</td><td><strong>170.190</strong></td><td style="color:var(--muted)">196.224</td>
+<td><strong>153.946</strong></td><td class="rdto-ok">90,5%</td>
+<td><span class="pill ok">14/16 ✅</span> <span class="pill parc">🚚 G-2542 y G-2546 en tránsito</span></td>
+</tr>
+<tr>
+<td style="font-weight:700;color:var(--blue)">Subsole</td>
+<td>San Miguel</td><td>2</td><td>56</td><td><strong>26.363</strong></td><td style="color:var(--muted)">26.557</td>
+<td><strong>5.096</strong></td><td class="rdto-bad">19,3% ⚠️ PROV</td>
+<td><span class="pill fact">2/2 ✅ PROV</span></td>
+</tr>
+<tr>
+<td style="font-weight:700;color:var(--purple)">Dole Codegua</td>
+<td>Codegua</td><td>3</td><td>106</td><td><strong>25.568</strong></td><td style="color:var(--muted)">45.034</td>
+<td><strong>23.298</strong></td><td class="rdto-ok">91,1%</td>
+<td><span class="pill ok">2/3 ✅</span> <span class="pill parc">🚚 G-2538 en tránsito</span></td>
+</tr>
+<tr>
+<td style="font-weight:700;color:var(--blue)">El Parque</td>
+<td>Dole San Felipe</td><td>2</td><td>41</td><td><strong>17.222</strong></td><td style="color:var(--muted)">17.448</td>
+<td><strong>14.886</strong></td><td class="rdto-warn">86,4%</td>
+<td><span class="pill ok">2/2 ✅ Proc. 3529</span></td>
+</tr>
+</tbody>
+<tfoot><tr><th>Total</th><td>—</td><td>20</td><td>600</td><td>239.343</td><td style="color:var(--muted)">254.201</td><td>186.613</td><td class="rdto-ok">82,2%*</td><td></td></tr></tfoot>
+</table></div>
+<div style="font-size:10px;color:var(--muted);margin-top:6px">* % rdto global incluye Subsole provisional. Agricom solo: 90,5%. <strong>Kg oficial = declarado por la exportadora en planta</strong>; el kg de guía (Yoye) es solo dato de referencia.</div>
+</div>
+</div>
+<!-- ═══ GUÍAS ═══ -->
+<div class="page" id="guias">
+<div class="hdr">
+<div><h1>📋 Estado de Guías</h1>
+<div style="margin-top:4px;font-size:12px;opacity:.9">24 guías (23 activas · 1 anulada) · Semanas 40–52 · Agricom + Subsole + Dole + El Parque</div></div>
+<div class="meta">Temporada 2026</div>
+</div>
+<div class="tw"><table>
+<thead><tr>
+<th>Guía</th><th>F. guía</th><th>F. proceso</th><th>WK</th><th>Variedad</th>
+<th>Exportadora</th><th>Cuartel</th><th>Bins</th><th>Kg Planta<br><span style="font-size:9px;font-weight:400">(oficial · exportadora)</span></th><th>Kg Guía<br><span style="font-size:9px;font-weight:400">(dato Yoye)</span></th>
+<th>CSP</th><th>CSG</th><th style="width:130px">Estado</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="font-weight:700">G-2421</td>
+<td>28/09/2026</td><td>29/09/2026</td><td>40</td><td>Hass</td>
+<td>Agricom</td><td>Mirador</td><td>36</td><td style="font-weight:700">16.140</td><td style="color:var(--muted)">16.049</td>
+<td>87301</td><td>109266</td>
+<td><span class="pill ok">PL-023244</span> - <span class="pill ok">✅ F°1414</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2422</td>
+<td>29/09/2026</td><td>30/09/2026</td><td>40</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>36</td><td style="font-weight:700">16.448</td><td style="color:var(--muted)">16.374</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023253</span> - <span class="pill ok">✅ F°1414</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2424</td>
+<td>30/09/2026</td><td>01/10/2026</td><td>40</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>36</td><td style="font-weight:700">15.969</td><td style="color:var(--muted)">15.891</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023272</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2425</td>
+<td>01/10/2026</td><td>02/10/2026</td><td>40</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>19</td><td style="font-weight:700">8.130</td><td style="color:var(--muted)">8.179</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023283</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2426</td>
+<td>02/10/2026</td><td>05/10/2026</td><td>40</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>28</td><td style="font-weight:700">12.490</td><td style="color:var(--muted)">12.452</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023295</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2427</td>
+<td>05/10/2026</td><td>07/10/2026</td><td>41</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>36</td><td style="font-weight:700">15.924</td><td style="color:var(--muted)">15.862</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023314</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2428</td>
+<td>08/10/2026</td><td>09/10/2026</td><td>41</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>32</td><td style="font-weight:700">14.142</td><td style="color:var(--muted)">14.146</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023329</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700;color:var(--muted);text-decoration:line-through">G-2429</td>
+<td style="color:var(--muted)">08/10/2026</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">41</td><td style="color:var(--muted)">Hass</td>
+<td style="color:var(--muted)">Agricom</td><td style="color:var(--muted)">Rinconada</td><td style="color:var(--muted)">32</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">14.146</td>
+<td style="color:var(--muted)">87301</td><td style="color:var(--muted)">96240</td>
+<td><span class="pill" style="background:#555;color:#fff">🚫 Nula</span> - <span class="pill" style="background:#555;color:#fff">—</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2430</td>
+<td>09/10/2026</td><td>09/10/2026</td><td>41</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>31</td><td style="font-weight:700">13.235</td><td style="color:var(--muted)">13.256</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023333</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2431</td>
+<td>13/10/2026</td><td>14/10/2026</td><td>42</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>28</td><td style="font-weight:700">12.512</td><td style="color:var(--muted)">12.470</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023340</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2432</td>
+<td>14/10/2026</td><td>15/10/2026</td><td>42</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>40</td><td style="font-weight:700">17.550</td><td style="color:var(--muted)">17.521</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023342</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2433</td>
+<td>15/10/2026</td><td>16/10/2026</td><td>42</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>35</td><td style="font-weight:700">15.620</td><td style="color:var(--muted)">15.598</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023346</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2434</td>
+<td>16/10/2026</td><td>20/10/2026</td><td>42</td><td>Hass</td>
+<td>Agricom</td><td>Rinconada</td><td>27</td><td style="font-weight:700">12.030</td><td style="color:var(--muted)">11.960</td>
+<td>87301</td><td>96240</td>
+<td><span class="pill ok">PL-023367</span> - <span class="pill fact">✅ F°1442</span></td>
+</tr>
+<tr style="">
+<td style="font-weight:700">G-2436</td>
+<td>27/10/2026</td><td>28/10/2026</td><td>44</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">Subsole</td><td>—</td><td>32</td><td style="font-weight:700">13.987</td><td style="color:var(--muted)">14.116</td>
+<td>—</td><td>96240</td>
+<td><span class="pill ok">INF-6676 PROV</span> <span class="pill ok">✅ F°1436</span></td>
+</tr>
+<tr style="">
+<td style="font-weight:700">G-2438</td>
+<td>28/10/2026</td><td>05/11/2026</td><td>44</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">Subsole</td><td>—</td><td>28</td><td style="font-weight:700">12.376</td><td style="color:var(--muted)">12.441</td>
+<td>—</td><td>96240</td>
+<td><span class="pill ok">INF-6813 PROV</span> <span class="pill ok">✅ F°1441</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2444</td>
+<td>04/11/2026</td><td>05/11/2026</td><td>45</td><td>Hass</td>
+<td style="font-weight:700;color:var(--ok)">Agricom</td><td>Mirador</td><td>39</td><td style="font-weight:700">17.515</td><td style="color:var(--muted)">17.443</td>
+<td>CSP</td><td>87301</td>
+<td><span class="pill ok">PL-023460</span> <span class="pill ok">✅ F°1455</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2449</td>
+<td>05/11/2026</td><td>06/11/2026</td><td>45</td><td>Hass</td>
+<td style="font-weight:700;color:var(--ok)">Agricom</td><td>Mirador</td><td>33</td><td style="font-weight:700">15.170</td><td style="color:var(--muted)">15.032</td>
+<td>CSP</td><td>87301</td>
+<td><span class="pill ok">PL-023469</span> <span class="pill ok">✅ F°1455</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2452</td>
+<td>06/11/2026</td><td>11/11/2026</td><td>45</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">Dole</td><td>Rinconada</td><td>30</td><td style="font-weight:700">13.352</td><td style="color:var(--muted)">13.117</td>
+<td>CSP</td><td>116613</td>
+<td><span class="pill ok">✅ GP-60164</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2514</td>
+<td>09/12/2026</td><td>11/12/2026</td><td>50</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">El Parque</td><td>—</td><td>21</td><td style="font-weight:700">8.771</td><td style="color:var(--muted)">8.963</td>
+<td>—</td><td>96240</td>
+<td><span class="pill ok">✅ Proc. 3529</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2517</td>
+<td>10/12/2026</td><td>11/12/2026</td><td>50</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">El Parque</td><td>—</td><td>20</td><td style="font-weight:700">8.451</td><td style="color:var(--muted)">8.485</td>
+<td>—</td><td>96240</td>
+<td><span class="pill ok">✅ Proc. 3529</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2528</td>
+<td>16/12/2026</td><td>17/12/2026</td><td>51</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">Dole</td><td>Rinconada</td><td>29</td><td style="font-weight:700">12.216</td><td style="color:var(--muted)">12.289</td>
+<td>116613</td><td>109266</td>
+<td><span class="pill ok">✅ GP-61056</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2538</td>
+<td>21/12/2026</td><td style="color:var(--muted)">—</td><td>52</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">Dole</td><td>Mirador</td><td>47</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">19.628</td>
+<td>116613</td><td>109266</td>
+<td><span class="pill" style="background:rgba(255,193,7,.15);color:#FFD54F">🚚 Tránsito</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2542</td>
+<td>22/12/2026</td><td style="color:var(--muted)">—</td><td>52</td><td>Hass</td>
+<td style="font-weight:700;color:var(--ok)">Agricom</td><td>Mirador</td><td>28</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">~11.434</td>
+<td>87301</td><td>109266</td>
+<td><span class="pill" style="background:rgba(255,193,7,.15);color:#FFD54F">🚚 Tránsito</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2546</td>
+<td>23/12/2026</td><td style="color:var(--muted)">—</td><td>52</td><td>Hass</td>
+<td style="font-weight:700;color:var(--ok)">Agricom</td><td>Mirador</td><td>26</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">~10.722</td>
+<td>87301</td><td>109266</td>
+<td><span class="pill" style="background:rgba(255,193,7,.15);color:#FFD54F">🚚 Tránsito</span></td>
+</tr>
+</tbody>
+</table></div>
+<div class="info-box" style="margin-top:12px">
+<strong>ℹ️ G-2421:</strong> Palta Hass · 36 bins · Cuartel Mirador · Planta Polpaico · CSP 87301 · CSG 109266 · Cod Productor 1166. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2422:</strong> Palta Hass · 36 bins · Cuartel Rinconada · Planta Polpaico · CSP 87301 · CSG 96240 · Cod Productor 1166 · Obs: Bines Rojos. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2424:</strong> Palta Hass · 36 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · Obs: Bines blancos 15, rojos 21. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2425:</strong> Palta Hass · 19 bins · Cuartel Rinconada · CSP 87301 · CSG 96240. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2426:</strong> Palta Hass · 28 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · Obs: 7 bines blancos. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2427:</strong> Palta Hass · 36 bins · Cuartel Rinconada · CSP 87301 · CSG 96240. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2428:</strong> Palta Hass · 32 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · ~14.146 kg. Chofer: Carlos Saavedra.<br/>
+<strong>🚫 G-2429 (ANULADA):</strong> Palta Hass · 32 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · ~14.146 kg. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2430:</strong> Palta Hass · 31 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · ~13.256 kg. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2431:</strong> Palta Hass · 28 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · ~12.470 kg. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2432:</strong> Palta Hass · 40 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · ~17.521 kg. Chofer: Felipe Caceres.<br/>
+<strong>ℹ️ G-2433:</strong> Palta Hass · 35 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · ~15.598 kg. Chofer: Carlos Saavedra.<br/>
+<strong>ℹ️ G-2434:</strong> Palta Hass · 27 bins · Cuartel Rinconada · CSP 87301 · CSG 96240 · ~11.960 kg.<br/>
+<strong>🆕 G-2436:</strong> Palta Hass · 32 bins · <em>Subsole Comercial S.A.</em> · CSG 96240 · ~14.116 kg · 27/10/2026. Chofer: Rodrigo Carreño.<br/>
+<strong>🆕 G-2438:</strong> Palta Hass · 28 bins · <em>Subsole Comercial S.A.</em> · CSG 96240 · ~12.441 kg · 28/10/2026. Chofer: Raul Riquelme.<br/>
+<strong>🆕 G-2444:</strong> Palta Hass · 39 bins · Agricom · Cuartel <strong>Mirador</strong> (pendiente confirmar) · CSP 87301 · CSG 109266 · ~17.443 kg · 04/11/2026. Chofer: Carlos Saavedra. Obs: bines rojos / bines blancos.<br/>
+<strong>🆕 G-2449:</strong> Palta Hass · 33 bins · Agricom · Cuartel <strong>Mirador</strong> · CSP 87301 · CSG 109266 · ~15.032 kg · 05/11/2026. Chofer: Carlos Saavedra.
+</div>
+</div>
+<!-- ═══ MG PRECIOS ═══ -->
+<div class="page" id="precios">
+<div class="hdr">
+<div><h1>💲 Precios Compra — Westfalia / Agricom</h1>
+<div style="margin-top:4px;font-size:12px;opacity:.9">Compra en firme · Palta Hass T-2026</div></div>
+<div class="meta">WK 40–50</div>
+</div>
+<div class="warn-box">
+<strong>📄 Tipo de negocio: Compra en firme.</strong> Westfalia paga precio fijo por kg embalado según calibre. Los precios se actualizan semanalmente.<br/>
+<strong>🆕 G-2514:</strong> Palta Hass · 21 bins · <em>Exportadora y Servicio El Parque SPA</em> · CSG 96240 · ~8.963 kg · 09/12/2026 · Packing San Joaquín, El Oliveto, Talagante · Venta para exportación. Chofer: Nelson Nieto.<br/>
+<strong>📥 G-2514 recepción (09/12/2026):</strong> Lote 2987 · <strong>8.771 kg planta</strong> (418 kg/bin) · Packing <em>Dole Chile San Felipe</em> (la guía indicaba San Joaquín/Talagante) · Cat1 est. <strong>82,0%</strong> · descarte 18,0% (escamas 10%, machucón 3%, trips 2%, tijera/colonias/russet 1% c/u) · sin pedúnculo 11% · calibres: Cal36 2,4% · Cal40 8,5% · <strong>Cal50 56,1%</strong> · Cal60 13,4% · Cal70 15,9% · Cal84 3,7% · Segregación APROBADO.<br/>
+<strong>✅ Proceso 3529 (Dole Chile San Felipe, 11/12/2026) — G-2514 y G-2517:</strong> 17.222 kg vaciados (41 bins) · Exportación <strong>14.886 kg (86,44%)</strong> · Comercial 2.101 kg (12,20%) · Merma 234 kg (1,36%) · 1.448 cajas (Cat1 El Parque) · <strong>G-2514:</strong> 8.771 kg → 7.582 Cat1 · 1.070 com. · 119 merma · 737 cj · <strong>G-2517:</strong> 8.451 kg → 7.305 Cat1 · 1.031 com. · 115 merma · 711 cj · cal. equivalentes: 36 3,1% · 40 14,5% · <strong>50 60,5%</strong> · 60 10,4% · 70 8,2% · 84 2,3% · 111 1,0%. Un solo proceso para ambas guías: las cifras por guía se prorratean por kg planta.<br/>
+<strong>🆕 G-2528:</strong> Palta Hass · 29 bins · <em>Dole Chile S.A.</em> · 12.289 kg netos (guía) · cosecha y despacho 16/12/2026 · destino planta Codegua (CSP 116613) · CSG 109266 · cód. productor 53904 · traslado, no venta · Chofer: Jorge Valladares. Pendiente proceso.<br/>
+<strong>🆕 G-2538:</strong> Palta Hass · 47 bins · <em>Dole Chile S.A.</em> · 19.628 kg netos (guía) · cosecha 21/12/2026 · destino planta Codegua (CSP 116613) · CSG 109266 · Cód. productor 53904 · GGN 4063061491381 · traslado «ventas por efectuar». Chofer: Jorge Valladares.<br/>
+<strong>🆕 G-2542:</strong> Palta Hass · 28 bins (27 rojos + 1 blanco) · <em>Agricom/Westfalia</em> · ~11.434 kg aprox. · 22/12/2026 · planta Polpaico (CSP 87301) · CSG 109266 · Cód. productor 1166 · traslado de exportación. Chofer: Felipe Cáceres.<br/>
+<strong>🆕 G-2546:</strong> Palta Hass · 26 bins · <em>Agricom/Westfalia</em> · ~10.722 kg aprox. · 23/12/2026 · planta Polpaico (CSP 87301) · CSG 109266 · Cód. productor 1166 · cuartel «mc» según guía (registrado Mirador por CSG) · traslado de exportación. Chofer: Felipe Cáceres.<br/>
+<strong>📥 G-2528 recepción (16/12/2026 19:07):</strong> Dole Codegua · lote 325 · <strong>12.216 kg planta</strong> (421 kg/bin; guía 12.289, dif. −73 kg) · Estado <strong>Objetado</strong> · % est. exportable <strong>79%</strong> · T° pulpa 25,3°C · defectos calidad 6% (russet 4%, sobrecalibre 2%) · defectos condición 15% (herida abierta 6%, roce 4%, fruta virada 3%, pedúnculo desgarrado 1%, quemado de sol 1%) · remuestreo 7% herida abierta · peso prom. 200,7 g · calibres: Cal18 22% · Cal22 19% · Cal20 16% · Cal16 15% · Cal24 14% · Cal26 7% · color verde 95%.<br/>
+<strong>✅ G-2528 proceso GP-61056 (Dole Codegua, 17/12/2026):</strong> 12.216 kg → <strong>Cat1 10.613 kg (86,9%)</strong> · Comercial 1.290 (10,6%) · Descarte 191 (1,6%) · Merma 122 (1,0%) · Cat1 por calibre: 40: 2.285 · 50: 2.974 · 60: 2.516 · 70: 2.099 · 84: 612 · 96: 61 · 84B: 68 · cajas no informadas. Rdto real 86,9% vs 79% estimado en planilla de calidad.<br/>
+<strong>🆕 G-2517:</strong> Palta Hass · 20 bins · <em>El Parque</em> · CSG 96240 · ~8.485 kg · 10/12/2026 · Packing Dole San Felipe · Venta para exportación. Chofer: Nelson Nieto.<br/>
+<strong>📥 G-2517 recepción (10/12/2026):</strong> Lote 2998 · <strong>8.451 kg planta</strong> (423 kg/bin) · Packing Dole Chile San Felipe · Cat1 est. <strong>86,0%</strong> · descarte 14,0% (machucón 6%, escamas 2%, colonias de escamas 2%, trips 2%, tijera 1%, russet 1%) · sin pedúnculo 14% · calibres: Cal40 5,8% · <strong>Cal50 53,5%</strong> · Cal60 14,0% · Cal70 18,6% · Cal84 8,1% · Segregación APROBADO.<br/>
+    Facturación mensual · Pago 30 días desde recepción de factura. IVA el día 20 del mes siguiente.
+  </div>
+<div class="card">
+<h3>Tabla de precios por calibre — WK 40–53</h3>
+<div class="tw"><table id="tprecios">
+<thead><tr>
+<th style="text-align:left">Calibre</th>
+<th>Peso (g)</th>
+<th style="display:none">WK40</th>
+<th style="display:none">WK41</th><th style="display:none">WK42</th><th style="display:none">WK43</th><th style="display:none">WK44</th><th>WK45</th><th>WK47</th><th>WK49</th>
+<th style="font-weight:700;color:#80DEEA">WK50<br/><span style="font-size:9px;font-weight:400">Westfalia USD</span></th>
+<th style="font-weight:700;color:#4DD0E1">WK51<br/><span style="font-size:9px;font-weight:400">Westfalia USD</span></th>
+<th style="font-weight:700;color:#26C6DA">WK52<br/><span style="font-size:9px;font-weight:400">Westfalia USD</span></th>
+<th>El Parque<br/><span style="font-size:9px;font-weight:400">WK50 USD</span></th>
+<th style="font-weight:700;color:#FF8A65">El Parque<br/><span style="font-size:9px;font-weight:400">WK51 USD</span></th>
+<th>Cabilfut<br/><span style="font-size:9px;font-weight:400">WK50 USD</span></th>
+<th style="font-weight:700;color:#BA68C8">Cabilfut<br/><span style="font-size:9px;font-weight:400">WK53 USD</span></th>
+<th style="font-weight:700;color:#FFB74D">Batta<br/><span style="font-size:9px;font-weight:400">WK50 · CLP</span></th>
+<th style="text-align:left">Categoría</th>
+</tr></thead>
+<tbody>
+<tr class="cat-export" style="background:rgba(94,196,94,.08)">
+<td>40+</td><td>256–450</td>
+<td style="text-align:center;font-weight:700;color:var(--ok);display:none">2,35</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">2,25</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">2,20</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">2,30</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">2,20</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">2,20</td>
+<td style="text-align:center;font-weight:700;color:#EF8E8C">2,30</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">2,20</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">2,30</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">2,30</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">2,30</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">2,40</td>
+<td style="text-align:center;font-weight:700;color:#FF8A65">2,40</td>
+<td style="text-align:center;font-weight:700;color:#CE93D8">2,30</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">2,30</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$2.350</td>
+<td style="color:var(--muted)">Export (premium)</td>
+</tr>
+<tr class="cat-export">
+<td>52</td><td>203–255</td>
+<td style="text-align:center;font-weight:700;color:var(--ok);display:none">2,35</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">2,25</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">2,20</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">2,30</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">2,20</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">2,20</td>
+<td style="text-align:center;font-weight:700;color:#EF8E8C">2,30</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">2,20</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">2,30</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">2,30</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">2,30</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">2,30</td>
+<td style="text-align:center;font-weight:700;color:#FF8A65">2,30</td>
+<td style="text-align:center;font-weight:700;color:#CE93D8">2,30</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">2,30</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$2.250</td>
+<td style="color:var(--muted)">Export (premium)</td>
+</tr>
+<tr class="cat-export" style="background:rgba(94,196,94,.08)">
+<td>Cal 20</td><td>195–205</td>
+<td style="text-align:center;color:var(--muted);display:none">—</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">1,90</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">1,90</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">1,90</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">1,90</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">1,90</td>
+<td style="text-align:center;font-weight:700;color:#EF8E8C">1,90</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">1,90</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">1,90</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">1,90</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">2,00 ▲</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">2,00</td>
+<td style="text-align:center;font-weight:700;color:#FF8A65">2,00</td>
+<td style="text-align:center;font-weight:700;color:#CE93D8">2,00</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">2,00</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$1.950</td>
+<td style="color:var(--muted)">Export (MN)</td>
+</tr>
+<tr class="cat-export" style="background:rgba(94,196,94,.08)">
+<td>60</td><td>171–202</td>
+<td style="text-align:center;font-weight:700;color:var(--ok);display:none">2,10</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">1,90</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">1,85</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">1,85</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">1,85</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">1,85</td>
+<td style="text-align:center;font-weight:700;color:#EF8E8C">1,90</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">1,80</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">1,80</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">1,80</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">1,90 ▲</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">2,00</td>
+<td style="text-align:center;font-weight:700;color:#FF8A65">2,00</td>
+<td style="text-align:center;font-weight:700;color:#CE93D8">1,90</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">1,90</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$1.950</td>
+<td style="color:var(--muted)">Export</td>
+</tr>
+<tr class="cat-export">
+<td>70</td><td>149–170</td>
+<td style="text-align:center;font-weight:700;display:none">1,90</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">1,50</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">1,45</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">1,60</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">1,50</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">1,50</td>
+<td style="text-align:center;font-weight:700;color:#EF8E8C">1,60</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">1,75</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">1,75</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">1,75</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">1,85 ▲</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">1,80</td>
+<td style="text-align:center;font-weight:700;color:#FF8A65">1,80</td>
+<td style="text-align:center;font-weight:700;color:#CE93D8">1,80</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">1,80</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$1.650</td>
+<td style="color:var(--muted)">Export</td>
+</tr>
+<tr class="cat-export" style="background:rgba(94,196,94,.08)">
+<td>84</td><td>112–148</td>
+<td style="text-align:center;font-weight:700;display:none">1,00</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">0,70</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">0,60</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">0,80</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">0,70</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">0,70</td>
+<td style="text-align:center;font-weight:700;color:#EF8E8C">0,80</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">1,40</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">1,40</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">1,40</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">1,60 ▲</td>
+<td style="text-align:center;font-weight:700;color:#FFD54F">1,10</td>
+<td style="text-align:center;font-weight:700;color:#FF8A65">1,10</td>
+<td style="text-align:center;font-weight:700;color:#CE93D8">1,20</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">1,40 ▲</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$1.300</td>
+<td style="color:var(--muted)">Export</td>
+</tr>
+<tr class="cat-export">
+<td>111</td><td>90–111</td>
+<td style="text-align:center;font-weight:700;display:none">0,60</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">0,25</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">0,10</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">0,30</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">0,40</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">0,40</td>
+<td style="text-align:center;font-weight:700;color:#EF8E8C">0,50</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">0,90</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">0,90</td>
+<td style="text-align:center;font-weight:700;color:#FFD54F">1,00 ▲</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">1,10 ▲</td>
+<td style="text-align:center;font-weight:700;color:var(--bad)">0,80</td>
+<td style="text-align:center;font-weight:700;color:#FF8A65">0,80</td>
+<td style="text-align:center;font-weight:700;color:#CE93D8">0,90</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">1,10 ▲</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$1.000</td>
+<td style="color:var(--muted)">Export (pequeño)</td>
+</tr>
+<tr class="cat-2" style="background:rgba(255,183,77,.08)">
+<td>Cat. 2A</td><td>&gt;200</td>
+<td style="text-align:center;display:none">1,09</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">1,07</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">1,00</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">1,00</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">1,10</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">1,10</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">1,25</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">1,25</td>
+<td style="text-align:center;font-weight:700;color:#FFD54F">1,50 ▲</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">1,50</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">—</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$1.500</td>
+<td style="color:var(--muted)">Categoría 2</td>
+</tr>
+<tr class="cat-2" style="background:rgba(255,183,77,.08)">
+<td>Cat. 2B</td><td>171–199</td>
+<td style="text-align:center;display:none">0,85</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">0,78</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">0,70</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">0,70</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">0,80</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">0,80</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">1,05</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">1,05</td>
+<td style="text-align:center;font-weight:700;color:#FFD54F">1,10 ▲</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">1,20 ▲</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">—</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$1.000</td>
+<td style="color:var(--muted)">Categoría 2</td>
+</tr>
+<tr class="cat-2" style="background:rgba(255,183,77,.08)">
+<td>Cat. 2C</td><td>90–170</td>
+<td style="text-align:center;display:none">0,46</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">0,31</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">0,30</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">0,30</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">0,60</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">0,60</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">0,70</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">0,70</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">0,70</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">0,80 ▲</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">—</td>
+<td style="text-align:center;font-weight:700;color:#FFB74D">$700</td>
+<td style="color:var(--muted)">Categoría 2</td>
+</tr>
+<tr class="cat-d" style="background:var(--surface)">
+<td>Cat. D Prec</td><td>&lt;90</td>
+<td style="text-align:center;color:var(--muted);display:none">0,17</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">0,12</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">0,12</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">0,12</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">0,20</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">0,30</td>
+<td style="text-align:center;color:var(--ok);font-size:10px">$300 CLP</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">0,30</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">0,30</td>
+<td style="text-align:center;font-weight:700;color:#FFD54F">0,40 ▲</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">0,40</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-size:10px;color:#CE93D8">$1.200–300</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">$1.200–300</td>
+<td style="text-align:center;font-size:10px;color:#FFB74D">$500</td>
+<td style="color:var(--muted)">Descarte</td>
+</tr>
+<tr class="cat-d" style="background:var(--surface)">
+<td>Cat. D T/C</td><td>—</td>
+<td style="text-align:center;color:var(--muted);display:none">0,51</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">0,31</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">0,30</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">0,30</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">0,35</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">0,35</td>
+<td style="text-align:center;color:var(--ok);font-size:10px">$300–1.300 CLP</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">0,55</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">0,55</td>
+<td style="text-align:center;font-weight:700;color:#FFD54F">0,60 ▲</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">0,70 ▲</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="color:var(--muted)">Descarte T/C</td>
+</tr>
+<tr class="cat-d" style="background:var(--surface)">
+<td>Etiolado T/C</td><td>—</td>
+<td style="text-align:center;color:var(--muted);display:none">0,17</td>
+<td style="text-align:center;font-weight:600;color:var(--blue);display:none">0,07</td><td style="text-align:center;font-weight:600;color:var(--purple);display:none">0,12</td><td style="text-align:center;font-weight:600;color:#EF5350;display:none">0,12</td><td style="text-align:center;font-weight:600;color:#4DB6AC;display:none">0,30</td>
+<td style="text-align:center;font-weight:600;color:#FFD54F">0,20</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-weight:700;color:#A5D6A7">0,30</td>
+<td style="text-align:center;font-weight:700;color:#80DEEA">0,30</td>
+<td style="text-align:center;font-weight:700;color:#4DD0E1">0,30</td>
+<td style="text-align:center;font-weight:700;color:#26C6DA">0,30</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-size:10px;color:#CE93D8">$300</td>
+<td style="text-align:center;font-weight:700;color:#BA68C8">$300</td>
+<td style="text-align:center;font-size:10px;color:#FFB74D">$350</td>
+<td style="color:var(--muted)">Descarte</td>
+</tr>
+</tbody>
+</table></div>
+<div class="info-box" style="margin-top:12px">
+<strong>Requisitos:</strong> GlobalG.A.P. + GRASP + SPRING + FSMA · MS &gt; 23,0% promedio (mín. 20,8%) · Multiresiduos Chile / USA / UE / Costa Rica / China.<br/>
+<strong>Nota WK 41:</strong> Baja general de precios · Cal 70: 1,90 → 1,50 · Cal 84: 1,00 → 0,70 · Cal 111: 0,60 → 0,25 · Cat D T/C: 0,51 → 0,31 · Nueva entrada "Cal 20" (195–205 g) USD 1,90.<br/><strong>Nota WK 42:</strong> Nueva baja · Cal 40+/50: 2,35 → 2,20 · Cal 60: 2,10 → 1,85 · Cal 70: 1,50 → 1,45 · Cal 84: 0,70 → 0,60 · Cal 111: 0,25 → 0,10 · Cat 2A/2B/2C: 1,00 / 0,70 / 0,30 · Cal 20 mantiene 1,90.<br/>
+<strong>Nota WK 43:</strong> Subida en calibres premium · Cal 40+/50: 2,20 → 2,30 · Cal 70: 1,45 → 1,60 · Cal 84: 0,60 → 0,80 · Cal 111: 0,10 → 0,30 · Cal 20/60 y Cat 2 sin cambios.<br/>
+<strong>Nota WK 44:</strong> Baja en premium · Cal 40+/50: 2,30 → 2,20 · Cal 20: 1,90 sin cambio · Cal 60: 1,85 sin cambio · Cal 70 sin cambio: 1,50 · Cal 84: 0,80 → 0,70 · Cal 111: 0,30 → 0,40 ↑ · Cat D Prec: 0,12 → 0,20 · Cat D T/C: 0,30 → 0,35 · Cat 2 sube: 2A 1,10 / 2B 0,80 / 2C 0,60.<br/>
+<strong>Nota WK 45:</strong> Sin cambios respecto a WK44 · Cal 40+/50: 2,20 · Cal 60: 1,85 · Cal 70: 1,50 · Cal 84: 0,70 · Cal 111: 0,40 · Cat D Prec: 0,20 · Cat D T/C: 0,35 · Firmado Cristian Vega M. · Westfalia/Agricom · Octubre 2026.<br/>
+<strong>Nota WK 45 Dole:</strong> Cal 40: $2.300 · Cal 50: $2.200 · Cal 60: $1.950 · Cal 70: $1.550 · Cal 84: $1.000 · Cal 111: $800 · Cat 2A: $1.200 · Cat 2B: $700 · Cat 2C: $400 · Pre-calibre: $200 (CLP/kg). Propuesta Dole 05/11/2026.<br/>
+<strong>Nota WK 47:</strong> Cal 40+/50: 2,20 sin cambio · Cal 60: 1,85 → 1,80 ↓ · Cal 70: 1,50 → 1,75 ↑ · Cal 84: 0,70 → 1,40 ↑↑ · Cal 111: 0,40 → 0,90 ↑↑ · Cat D Prec: 0,20 → 0,30 ↑ · Cat 2 y D T/C sin cambios.<br/>
+<strong>Firmado:</strong> Cristian Vega M. · Zonal RM y IV · Westfalia/Agricom · Octubre 2026.<br/>
+<strong>Nota WK 49:</strong> Cal 40+/50: 2,20 sin cambio · Cal 70: 1,75 · Cal 84: 1,40 · Cal 111: 0,90 · Cat D T/C: 0,55 · Cat 2 sin cambios.<br/>
+<strong>Nota WK 50:</strong> Cal 40+/50: 2,20 → 2,30 ↑ · Cal 20/60/70/84/111 y Cat 2 sin cambios · Cat D Prec: 0,30 · Cat D T/C: 0,55 · Firmado: Cristian Vega M. · Westfalia · Diciembre 2026.<br/>
+<strong>Nota WK 49:</strong> Cal 40+/50: 2,30 → 2,20 ↓ · Cal 60: 1,90 → 1,80 ↓ · Cal 70: 1,60 → 1,75 ↑ · Cal 84: 0,80 → 1,40 ↑↑ · Cal 111: 0,50 → 0,90 ↑↑ · Cat 2A/2B/2C: ↑ 1,25 / 1,05 / 0,70 · Cat D T/C: 0,35 → 0,55 ↑ · Etiolado T/C: 0,30. Propuesta Dic 2026.<br/>
+<strong>Sub Sole WK44 OC433 — precios reales (CLP/kg):</strong> Cal36/40/48=$2.200 · Cal60=$1.800 · Cal70=$1.300 (bins) · Cal84=$1.050 (bins) · Cal96=$900 (bins) · Cat2 1a=$1.400 · Cat2 2a=$1.200 · COMERCIAL=$700. Factura F°1436 · 13.635 kg · $28.088.350 neto · TC ref: ~$994.
+    </div>
+<div class="card" style="margin-top:16px">
+<h3>🏢 El Parque — Propuesta WK 50–51</h3>
+<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Compra en firme · USD/kg · Válido WK50 y WK51 (sin cambios) · Diciembre 2026</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:220px">
+<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Fruta Exportación (USD/kg)</div>
+<table>
+<thead><tr>
+<th style="text-align:left">Calibres</th>
+<th>USD/kg</th>
+<th style="font-size:9px;font-weight:400;color:var(--muted)">vs Agricom WK49</th>
+</tr></thead>
+<tbody>
+<tr style="background:rgba(94,196,94,.08)">
+<td>Cal 12–14</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">2,40</td>
+<td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,20 vs Agricom 2,20</td>
+</tr>
+<tr>
+<td>Cal 16–18</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">2,30</td>
+<td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,10 vs Agricom 2,20</td>
+</tr>
+<tr style="background:rgba(94,196,94,.08)">
+<td>Cal 20–22</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">2,00</td>
+<td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,10 vs Agricom Cal20 1,90</td>
+</tr>
+<tr>
+<td>Cal 24–26</td>
+<td style="text-align:center;font-weight:700;color:var(--ok)">1,80</td>
+<td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,05 vs Agricom 1,75</td>
+</tr>
+<tr style="background:rgba(94,196,94,.08)">
+<td>Cal 28–30</td>
+<td style="text-align:center;font-weight:700;color:#FFD54F">1,10</td>
+<td style="text-align:center;font-size:10px;color:var(--bad);font-weight:600">−0,30 vs Agricom 1,40</td>
+</tr>
+<tr>
+<td>Cal 32–96</td>
+<td style="text-align:center;font-weight:700;color:var(--bad)">0,80</td>
+<td style="text-align:center;font-size:10px;color:var(--bad);font-weight:600">−0,10 vs Agricom 0,90</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="flex:1;min-width:180px">
+<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Fruta Descarte (CLP/kg)</div>
+<table>
+<thead><tr>
+<th style="text-align:left">Categoría</th>
+<th>$/kg</th>
+</tr></thead>
+<tbody>
+<tr style="background:rgba(94,196,94,.08)"><td>Extra</td><td style="text-align:center;font-weight:600">1.300</td></tr>
+<tr><td>Primera</td><td style="text-align:center;font-weight:600">1.100</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Segunda</td><td style="text-align:center;font-weight:600">800</td></tr>
+<tr><td>Tercera</td><td style="text-align:center;font-weight:600">500</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>PC</td><td style="text-align:center;font-weight:600">300</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="info-box" style="margin-top:12px">
+<strong>Nota WK50 Cabilfut:</strong> Propuesta Cabilfut 27-Nov · Cal 12-18: 2,30 · Cal 20: 2,00 · Cal 22/60: 1,90 · Cal 24/70: 1,80 · Cal 26/80: 1,50 · Cal 28/84: 1,20 · Cal 30: 1,10 · Cal 32: 0,90 · Descarte: 1ªD=$1.200 · 2ªD=$1.000 · 3ªD=$800 · 4ªD=$500 · Etiolada=$300. Neto + IVA · MS mín 23% · Cierre semanal a 30 días.<br/>
+<strong>Nota WK52 Westfalia:</strong> Propuesta Compra WK52 (Cristian Vega, dic-2026) · Cal 40+/50: 2,30 (sin cambio) · <strong>Cal20: 1,90→2,00</strong> · <strong>60: 1,80→1,90</strong> · <strong>70: 1,75→1,85</strong> · <strong>84: 1,40→1,60</strong> · <strong>111: 1,00→1,10</strong> · Cat 2A: 1,50 · <strong>2B: 1,10→1,20</strong> · <strong>2C: 0,70→0,80</strong> · D Prec: 0,40 · <strong>D T/C: 0,60→0,70</strong> · Etiolado 0,30 · Compra en firme · MS &gt; 23,0% · pago 30 días.<br/>
+<strong>Nota WK51 Westfalia:</strong> Propuesta Compra WK51 (Cristian Vega, dic-2026) · Cal 40+/50: 2,30 · Cal20: 1,90 · 60: 1,80 · 70: 1,75 · 84: 1,40 · <strong>111: 0,90→1,00</strong> · <strong>Cat 2A: 1,25→1,50</strong> · <strong>2B: 1,05→1,10</strong> · 2C: 0,70 · <strong>D Prec: 0,30→0,40</strong> · <strong>D T/C: 0,55→0,60</strong> · Etiolado 0,30 · Calibres mayores sin cambio vs WK50 · Compra en firme · MS &gt; 23,0% · pago 30 días.<br/>
+<strong>Nota WK51 EP:</strong> Precios El Parque semana 51 sin cambios vs WK50 · Cal 12-14: 2,40 · Cal 16-18: 2,30 · Cal 20-22: 2,00 · Cal 24-26: 1,80 · Cal 28-30: 1,10 · Cal 32-96: 0,80 · Descarte: Extra $1.300 · Primera $1.100 · Segunda $800 · Tercera $500 · PC $300 · Valores + IVA.<br/>
+<strong>Nota WK50 EP:</strong> Actualización 7-Dic · Cal 24-26 sube 1,60→1,80 (+EP sobre Agricom) · Cal 28-30 sube 0,80→1,10 · Cal 32-96 sube 0,50→0,80 · Descarte sube: Extra $1.300 · Primera $1.100 · Segunda $800 · Tercera $500 · PC $300. EP lidera Cal12-26 sobre Agricom; Agricom superior en Cal28+ (1,40 vs 1,10).
+    </div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>🏢 Cabilfut — Propuesta WK 53</h3>
+<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Compra Clasificada por Calibre · USD/kg · Neto + IVA · Diciembre 2026 (reemplaza WK50)</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:220px">
+<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Fruta Exportación (USD/kg)</div>
+<table>
+<thead><tr><th style="text-align:left">Cal EU</th><th>Cal US</th><th>USD/kg</th><th style="font-size:9px;font-weight:400;color:var(--muted)">vs Westfalia WK52 / WK50</th></tr></thead>
+<tbody>
+<tr style="background:rgba(94,196,94,.08)"><td>Cal 12</td><td style="text-align:center;color:var(--muted)">36</td><td style="text-align:center;font-weight:700;color:#CE93D8">2,30</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,00 vs 2,30 (40+)</td></tr>
+<tr><td>Cal 14</td><td style="text-align:center;color:var(--muted)">40</td><td style="text-align:center;font-weight:700;color:#CE93D8">2,30</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">sin cambio vs WK50</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Cal 16</td><td style="text-align:center;color:var(--muted)">40</td><td style="text-align:center;font-weight:700;color:#CE93D8">2,30</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">sin cambio vs WK50</td></tr>
+<tr><td>Cal 18</td><td style="text-align:center;color:var(--muted)">50</td><td style="text-align:center;font-weight:700;color:#CE93D8">2,30</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,00 vs 2,30 (50)</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Cal 20</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center;font-weight:700;color:#CE93D8">2,00</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,00 vs 2,00</td></tr>
+<tr><td>Cal 22</td><td style="text-align:center;color:var(--muted)">60</td><td style="text-align:center;font-weight:700;color:#CE93D8">1,90</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">+0,00 vs 1,90</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Cal 24</td><td style="text-align:center;color:var(--muted)">70</td><td style="text-align:center;font-weight:700;color:#FFD54F">1,80</td><td style="text-align:center;font-size:10px;color:var(--bad);font-weight:600">−0,05 vs 1,85</td></tr>
+<tr><td>Cal 26</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center;font-weight:700;color:#FFD54F">1,60</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">▲ +0,10 vs WK50 (1,50)</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Cal 28</td><td style="text-align:center;color:var(--muted)">80</td><td style="text-align:center;font-weight:700;color:#FFD54F">1,40</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">▲ +0,20 vs WK50 (1,20)</td></tr>
+<tr><td>Cal 30</td><td style="text-align:center;color:var(--muted)">84</td><td style="text-align:center;font-weight:700;color:#FFD54F">1,40</td><td style="text-align:center;font-size:10px;color:var(--bad);font-weight:600">−0,20 vs 1,60 (cal 84)</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Cal 32</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center;font-weight:700;color:var(--bad)">1,10</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">▲ +0,20 vs WK50 (0,90)</td></tr>
+<tr><td>Cal 96</td><td style="text-align:center;color:var(--muted)">—</td><td style="text-align:center;font-weight:700;color:var(--bad)">0,90</td><td style="text-align:center;font-size:10px;color:var(--ok);font-weight:600">nuevo en propuesta</td></tr>
+</tbody>
+</table>
+</div>
+<div style="flex:1;min-width:180px">
+<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Fruta Dañada (CLP/kg)</div>
+<table>
+<thead><tr><th style="text-align:left">Categoría</th><th>$/kg</th></tr></thead>
+<tbody>
+<tr style="background:rgba(94,196,94,.08)"><td>Primera Dañada</td><td style="text-align:center;font-weight:600">1.200</td></tr>
+<tr><td>Segunda Dañada</td><td style="text-align:center;font-weight:600">1.000</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Tercera Dañada</td><td style="text-align:center;font-weight:600">800</td></tr>
+<tr><td>Cuarta Dañada</td><td style="text-align:center;font-weight:600">500</td></tr>
+<tr style="background:rgba(94,196,94,.08)"><td>Etiolada</td><td style="text-align:center;font-weight:600">300</td></tr>
+</tbody>
+</table>
+<div style="font-size:10px;color:var(--muted);margin-top:6px">Categorías dañadas sin cambio vs WK50.</div>
+</div>
+</div>
+<div class="info-box" style="margin-top:12px">
+<strong>Cabilfut WK53 vs Westfalia WK52:</strong> Cal 12–22 iguales a Westfalia (2,30 / 2,00 / 1,90) · Cal 24 (70): 1,80 vs 1,85 (−0,05) · Cal 26–30 (84): 1,40 vs 1,60 (−0,20) · Cal 32 (111): 1,10 vs 1,10 · sube Cal 26 (1,50→1,60), Cal 28 (1,20→1,40) y Cal 32 (0,90→1,10) respecto a su WK50. Westfalia mantiene ventaja en calibres chicos (70–84).<br/><strong>Cabilfut WK50 vs Agricom WK49:</strong> Cabilfut supera en calibres premium (Cal12-24: +0,05 a +0,10 USD/kg). Agricom supera en Cal 26-30 (1,75 vs 1,50 y 1,40 vs 1,10–1,20). Cal 32 iguales (0,90). Descarte Cabilfut usa categorías "Dañada" (1ª→4ª) + Etiolada. Propuesta firmada 27-Nov-2026. MS mín 23% · Cierre semanal · Pago 30 días.
+</div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>🏢 Batta — Propuesta WK 50</h3>
+<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Precios Firme · CLP/kg · Válido WK50 · Diciembre 2026</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:220px">
+<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Fruta Exportación (CLP/kg)</div>
+<table>
+<thead><tr>
+<th style="text-align:left">Calibre</th>
+<th style="text-align:left">Categoría</th>
+<th>CLP/kg</th>
+</tr></thead>
+<tbody>
+<tr style="background:rgba(255,183,77,.08)"><td>Cal 40-Extra</td><td style="color:var(--muted);font-size:11px">Cal 32+40 / EU 12–14</td><td style="text-align:center;font-weight:700;color:#FFB74D">$2.350</td></tr>
+<tr><td>Cal 50-Extra</td><td style="color:var(--muted);font-size:11px">Cal 50 / EU 16–18</td><td style="text-align:center;font-weight:700;color:#FFB74D">$2.250</td></tr>
+<tr style="background:rgba(255,183,77,.08)"><td>Cal 20 · 1RA</td><td style="color:var(--muted);font-size:11px">Cal 20+60 / EU 20–22</td><td style="text-align:center;font-weight:700;color:#FFB74D">$1.950</td></tr>
+<tr><td>Cal 70 · 2DA</td><td style="color:var(--muted);font-size:11px">Cal 70 / EU 24–26</td><td style="text-align:center;font-weight:700;color:#FFB74D">$1.650</td></tr>
+<tr style="background:rgba(255,183,77,.08)"><td>Cal 84 · 3RA</td><td style="color:var(--muted);font-size:11px">Cal 84 / EU 28</td><td style="text-align:center;font-weight:700;color:#FFB74D">$1.300</td></tr>
+<tr><td>Cal 111 · 4TA</td><td style="color:var(--muted);font-size:11px">Cal 111 / EU 30+</td><td style="text-align:center;font-weight:700;color:#FFB74D">$1.000</td></tr>
+</tbody>
+</table>
+</div>
+<div style="flex:1;min-width:180px">
+<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Categorías menores (CLP/kg)</div>
+<table>
+<thead><tr><th style="text-align:left">Categoría</th><th>$/kg</th></tr></thead>
+<tbody>
+<tr style="background:rgba(255,183,77,.08)"><td>Cat 2 A</td><td style="text-align:center;font-weight:600">$1.500</td></tr>
+<tr><td>Cat 2 B</td><td style="text-align:center;font-weight:600">$1.000</td></tr>
+<tr style="background:rgba(255,183,77,.08)"><td>Cat 2 C</td><td style="text-align:center;font-weight:600">$700</td></tr>
+<tr><td>Pre Calibre</td><td style="text-align:center;font-weight:600">$350</td></tr>
+<tr style="background:rgba(255,183,77,.08)"><td>Descarte</td><td style="text-align:center;font-weight:600">$500</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:16px;border:1px solid rgba(255,138,101,.4)">
+<h3>🔢 Simulación facturación — El Parque proceso 3529 · G-2514 y G-2517 por guía (prorrata) · precios WK50/51 · paridad $1.030/USD</h3>
+<div style="font-size:11px;color:var(--muted);margin-bottom:10px">Base: 14.886 kg Cat1 exportación + 2.101 kg comercial · Valores + IVA · Descarte en CLP según tabla El Parque</div>
+<table style="width:100%"><thead><tr><th style="text-align:left">Calibre</th><th style="text-align:right">Kg</th><th style="text-align:center">USD/kg</th><th style="text-align:right">Total USD</th></tr></thead>
+<tbody><tr><td>Cal 12–14</td><td style="text-align:right">2.618,7</td><td style="text-align:center">2,40</td><td style="text-align:right">6.284,88</td></tr><tr><td>Cal 16–18</td><td style="text-align:right">6.709,2</td><td style="text-align:center">2,30</td><td style="text-align:right">15.431,04</td></tr><tr><td>Cal 20–22 (incl. "60")</td><td style="text-align:right">3.848,6</td><td style="text-align:center">2,00</td><td style="text-align:right">7.697,20</td></tr><tr><td>Cal 24–26 ("70")</td><td style="text-align:right">1.220,8</td><td style="text-align:center">1,80</td><td style="text-align:right">2.197,44</td></tr><tr><td>Cal 28–30</td><td style="text-align:right">335,0</td><td style="text-align:center">1,10</td><td style="text-align:right">368,45</td></tr><tr><td>Cal 32–96</td><td style="text-align:right">154,2</td><td style="text-align:center">0,80</td><td style="text-align:right">123,32</td></tr></tbody>
+<tfoot><tr style="font-weight:700;border-top:2px solid #3D7A1A"><td>Exportación</td><td style="text-align:right">14.886,4</td><td style="text-align:center">2,157 prom.</td><td style="text-align:right">32.102,33</td></tr></tfoot></table>
+<div class="g4" style="margin-top:10px">
+<div class="kpi ok"><div class="lbl">Exportación en CLP</div><div class="val">$33.065.400</div><div class="sub">USD 32.102,33 × 1.030</div></div>
+<div class="kpi neutral"><div class="lbl">Descarte 2.101 kg (CLP)</div><div class="val">$0,63–2,31 M</div><div class="sub">PC $300 · Segunda $800 · Primera $1.100 (base: Segunda $1.680.800)</div></div>
+<div class="kpi ok"><div class="lbl">Total neto estimado</div><div class="val">$34,7 M</div><div class="sub">rango $33,7 – $35,4 M · + IVA</div></div>
+<div class="kpi neutral"><div class="lbl">$/kg planta</div><div class="val">$2.017</div><div class="sub">17.222 kg · solo export: $1.920/kg · USD 2,157/kg Cat1</div></div>
+</div>
+<table style="width:100%;margin-top:8px"><thead><tr><th style="text-align:left">Guía</th><th style="text-align:right">Kg planta</th><th style="text-align:right">Kg Cat1</th><th style="text-align:right">USD export.</th><th style="text-align:right">Export. CLP ($1.030)</th></tr></thead><tbody>
+<tr><td>G-2514 · lote 2987</td><td style="text-align:right">8.771</td><td style="text-align:right">7.582</td><td style="text-align:right">16.349,6</td><td style="text-align:right">$16.840.088</td></tr>
+<tr><td>G-2517 · lote 2998</td><td style="text-align:right">8.451</td><td style="text-align:right">7.305</td><td style="text-align:right">15.752,7</td><td style="text-align:right">$16.225.312</td></tr></tbody>
+<tfoot><tr style="font-weight:700;border-top:2px solid #3D7A1A"><td>Total proceso 3529</td><td style="text-align:right">17.222</td><td style="text-align:right">14.886</td><td style="text-align:right">32.102,3</td><td style="text-align:right">$33.065.400</td></tr></tfoot></table>
+<div style="font-size:10px;color:var(--muted);margin-top:6px">Reparto por prorrata de kg planta (un solo proceso para ambas guías). Estimación: no hay liquidación aún; la clasificación real del descarte (Extra/Primera/Segunda/Tercera/PC) la define El Parque.</div>
+</div>
+<div class="card" style="margin-top:16px;border:1px solid rgba(255,183,77,.3)">
+<h3>🔢 Simulación WK50 — Dole Codegua G-2452 (GP-60164) · 3 propuestas</h3>
+<div style="font-size:11px;color:var(--muted);margin-bottom:12px">Base: 12.685 kg Cat1 + 491 kg CatD · Mix calibres GP-60164 · Comparativo USD vs CLP (referencia: 1.030 CLP/USD)</div>
+<table style="width:100%">
+<thead><tr>
+<th style="text-align:left">Calibre / Grupo</th>
+<th style="text-align:right">Kg</th>
+<th style="text-align:center;color:var(--ok)">El Parque<br/><span style="font-size:9px;font-weight:400">USD/kg</span></th>
+<th style="text-align:center;color:#CE93D8">Cabilfut<br/><span style="font-size:9px;font-weight:400">USD/kg</span></th>
+<th style="text-align:center;color:#FFB74D">Batta<br/><span style="font-size:9px;font-weight:400">CLP/kg</span></th>
+</tr></thead>
+<tbody>
+<tr style="background:rgba(94,196,94,.08)">
+<td>Cal 12–14 (40+Extra)</td><td style="text-align:right">2.090</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">2,40</td>
+<td style="text-align:center;color:#CE93D8;font-weight:700">2,30</td>
+<td style="text-align:center;color:#FFB74D;font-weight:700">$2.350</td>
+</tr>
+<tr>
+<td>Cal 16–18 (50-Extra)</td><td style="text-align:right">4.411</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">2,30</td>
+<td style="text-align:center;color:#CE93D8;font-weight:700">2,30</td>
+<td style="text-align:center;color:#FFB74D;font-weight:700">$2.250</td>
+</tr>
+<tr style="background:rgba(94,196,94,.08)">
+<td>Cal 20–22 (1RA)</td><td style="text-align:right">3.385</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">2,00</td>
+<td style="text-align:center;color:#CE93D8;font-weight:700">1,90–2,00</td>
+<td style="text-align:center;color:#FFB74D;font-weight:700">$1.950</td>
+</tr>
+<tr>
+<td>Cal 24–26 (70-2DA)</td><td style="text-align:right">1.800</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">1,80</td>
+<td style="text-align:center;color:#CE93D8;font-weight:700">1,65</td>
+<td style="text-align:center;color:#FFB74D;font-weight:700">$1.650</td>
+</tr>
+<tr style="background:rgba(94,196,94,.08)">
+<td>Cal 28 (84-3RA)</td><td style="text-align:right">1.000</td>
+<td style="text-align:center;color:#FFD54F;font-weight:700">1,10</td>
+<td style="text-align:center;color:#CE93D8;font-weight:700">1,20</td>
+<td style="text-align:center;color:#FFB74D;font-weight:700">$1.300</td>
+</tr>
+<tr>
+<td>Cat D</td><td style="text-align:right">491</td>
+<td style="text-align:center;color:var(--ok)">$1.100 CLP</td>
+<td style="text-align:center;color:#CE93D8">$1.200 CLP</td>
+<td style="text-align:center;color:#FFB74D">$500 CLP</td>
+</tr>
+</tbody>
+<tfoot>
+<tr style="border-top:2px solid var(--border);font-weight:700">
+<td>⌀ Cat1 ponderado</td>
+<td style="text-align:right">12.685 kg</td>
+<td style="text-align:center;color:var(--ok)">2,071 USD/kg<br/><span style="font-size:10px;font-weight:400">≈ $2.133 CLP/kg</span></td>
+<td style="text-align:center;color:#CE93D8">1,993 USD/kg<br/><span style="font-size:10px;font-weight:400">≈ $2.053 CLP/kg</span></td>
+<td style="text-align:center;color:#FFB74D">$2.026 CLP/kg</td>
+</tr>
+<tr style="font-weight:700">
+<td>Total Cat1</td>
+<td style="text-align:right">12.685 kg</td>
+<td style="text-align:center;color:var(--ok)">$26.271 USD<br/><span style="font-size:10px;font-weight:400">≈ $27.059.000</span></td>
+<td style="text-align:center;color:#CE93D8">$25.273 USD<br/><span style="font-size:10px;font-weight:400">≈ $26.031.000</span></td>
+<td style="text-align:center;color:#FFB74D">$25.707.000 CLP</td>
+</tr>
+<tr>
+<td>Cat D</td>
+<td style="text-align:right">491 kg</td>
+<td style="text-align:center;color:var(--ok)">$491.000 CLP</td>
+<td style="text-align:center;color:#CE93D8">$589.200 CLP</td>
+<td style="text-align:center;color:#FFB74D">$245.500 CLP</td>
+</tr>
+<tr style="font-weight:700;background:rgba(255,183,77,.08);border-top:1px solid var(--border)">
+<td colspan="2">🏆 Ranking Cat1 (a 1.030 CLP/USD)</td>
+<td style="text-align:center;color:var(--ok);font-size:12px">🥇 1° lugar<br/>$2.133/kg</td>
+<td style="text-align:center;color:#CE93D8;font-size:11px">2° lugar<br/>$2.053/kg</td>
+<td style="text-align:center;color:var(--muted);font-size:11px">3° lugar<br/>$2.027/kg</td>
+</tr>
+</tfoot>
+</table>
+<div class="info-box" style="margin-top:10px">
+<strong>Nota:</strong> Batta cotiza en CLP firme — sin riesgo de tipo de cambio. EP y Cabilfut en USD (asumiendo 1.030 CLP/USD para comparar). A 1.030 CLP/USD: El Parque lidera Cat1 (<strong>$2.133/kg</strong>), seguido por Cabilfut ($2.053/kg) y Batta ($2.027/kg). Cat D: Cabilfut paga $1.200 vs EP $1.100 vs Batta $500. Si el dólar baja de ~$978 CLP/USD, Batta tomaría el 1er lugar. EP actualizado 7-Dic con nuevos precios WK50.
+</div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>⚖️ Comparativo de Pesaje — Campo vs Planta</h3>
+<p style="font-size:11px;color:var(--muted);margin:0 0 8px">Kg oficial = el que declara la exportadora en planta (base de todos los cálculos). Kg guía = dato Yoye, solo referencia. Diferencia = Planta − Guía.</p>
+<table>
+<thead><tr>
+<th style="text-align:left">Guía</th>
+<th>Bins</th>
+<th>Kg Guía<br/><span style="font-size:9px;font-weight:400">(dato Yoye)</span></th>
+<th>Kg/Bin<br/><span style="font-size:9px;font-weight:400">campo</span></th>
+<th>Kg Planta OFICIAL<br/><span style="font-size:9px;font-weight:400">(declarado exportadora)</span></th>
+<th>Kg/Bin<br/><span style="font-size:9px;font-weight:400">planta</span></th>
+<th>Dif (P−C)</th>
+<th>%</th>
+<th>Proceso</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="font-weight:700">G-2421</td>
+<td style="text-align:center">36</td>
+<td style="text-align:right;font-weight:600">16.049</td>
+<td style="text-align:center">446</td>
+<td style="text-align:right;font-weight:600">16.140</td>
+<td style="text-align:center">448</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+91</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,57%</td>
+<td><span class="pill ok">PL-023244</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2422</td>
+<td style="text-align:center">36</td>
+<td style="text-align:right;font-weight:600">16.374</td>
+<td style="text-align:center">455</td>
+<td style="text-align:right;font-weight:600">16.448</td>
+<td style="text-align:center">457</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+74</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,45%</td>
+<td><span class="pill ok">PL-023253</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2424</td>
+<td style="text-align:center">36</td>
+<td style="text-align:right;font-weight:600">15.891</td>
+<td style="text-align:center">441</td>
+<td style="text-align:right;font-weight:600">15.969</td>
+<td style="text-align:center">444</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+78</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,49%</td>
+<td><span class="pill ok">PL-023272</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2425</td>
+<td style="text-align:center">19</td>
+<td style="text-align:right;font-weight:600">8.179</td>
+<td style="text-align:center">431</td>
+<td style="text-align:right;font-weight:600">8.130</td>
+<td style="text-align:center">428</td>
+<td style="text-align:right;color:#EF8E8C;font-weight:700">−49</td>
+<td style="text-align:center;color:#EF8E8C;font-weight:700">−0,60%</td>
+<td><span class="pill ok">PL-023283</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2426</td>
+<td style="text-align:center">28</td>
+<td style="text-align:right;font-weight:600">12.452</td>
+<td style="text-align:center">445</td>
+<td style="text-align:right;font-weight:600">12.490</td>
+<td style="text-align:center">446</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+38</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,30%</td>
+<td><span class="pill ok">PL-023295</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2427</td>
+<td style="text-align:center">36</td>
+<td style="text-align:right;font-weight:600">15.862</td>
+<td style="text-align:center">441</td>
+<td style="text-align:right;font-weight:600">15.924</td>
+<td style="text-align:center">442</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+62</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,39%</td>
+<td><span class="pill ok">PL-023314</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2428</td>
+<td style="text-align:center">32</td>
+<td style="text-align:right;font-weight:600">14.146</td>
+<td style="text-align:center">442</td>
+<td style="text-align:right;font-weight:600">14.142</td>
+<td style="text-align:center">442</td>
+<td style="text-align:right;color:#EF8E8C;font-weight:700">−4</td>
+<td style="text-align:center;color:#EF8E8C;font-weight:700">−0,03%</td>
+<td><span class="pill ok">PL-023329</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2430</td>
+<td style="text-align:center">31</td>
+<td style="text-align:right;font-weight:600">13.256</td>
+<td style="text-align:center">428</td>
+<td style="text-align:right;font-weight:600">13.235</td>
+<td style="text-align:center">427</td>
+<td style="text-align:right;color:#EF8E8C;font-weight:700">−21</td>
+<td style="text-align:center;color:#EF8E8C;font-weight:700">−0,16%</td>
+<td><span class="pill ok">PL-023333</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2431</td>
+<td style="text-align:center">28</td>
+<td style="text-align:right;font-weight:600">12.470</td>
+<td style="text-align:center">445</td>
+<td style="text-align:right;font-weight:600">12.512</td>
+<td style="text-align:center">447</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+42</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,34%</td>
+<td><span class="pill ok">PL-023340</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2432</td>
+<td style="text-align:center">40</td>
+<td style="text-align:right;font-weight:600">17.521</td>
+<td style="text-align:center">438</td>
+<td style="text-align:right;font-weight:600">17.550</td>
+<td style="text-align:center">439</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+29</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,17%</td>
+<td><span class="pill ok">PL-023342</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2433</td>
+<td style="text-align:center">35</td>
+<td style="text-align:right;font-weight:600">15.598</td>
+<td style="text-align:center">446</td>
+<td style="text-align:right;font-weight:600">15.620</td>
+<td style="text-align:center">446</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+22</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,14%</td>
+<td><span class="pill ok">PL-023346</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2434</td>
+<td style="text-align:center">27</td>
+<td style="text-align:right;font-weight:600">11.960</td>
+<td style="text-align:center">443</td>
+<td style="text-align:right;font-weight:600">12.030</td>
+<td style="text-align:center">446</td>
+<td style="text-align:right;color:var(--ok);font-weight:700">+70</td>
+<td style="text-align:center;color:var(--ok);font-weight:700">+0,59%</td>
+<td><span class="pill ok">PL-023367</span></td>
+</tr>
+<tr style="">
+<td style="font-weight:700">G-2436</td>
+<td style="text-align:center">32</td>
+<td style="text-align:right;font-weight:600">14.116</td>
+<td style="text-align:center">441</td>
+<td style="text-align:right;font-weight:600">13.987</td>
+<td style="text-align:center">437</td>
+<td style="text-align:right;color:#EF8E8C;font-weight:700">−129</td>
+<td style="text-align:center;color:#EF8E8C;font-weight:700">−0,91%</td>
+<td><span class="pill" style="background:rgba(100,181,246,.1);color:var(--blue);border:1px solid #084298">📥 Subsole · pend. proc.</span></td>
+</tr>
+<tr style="">
+<td style="font-weight:700">G-2438</td>
+<td style="text-align:center">28</td>
+<td style="text-align:right;font-weight:600">12.441</td>
+<td style="text-align:center">444</td>
+<td style="text-align:right;font-weight:600">12.376</td>
+<td style="text-align:center">442</td>
+<td style="text-align:right;color:#EF8E8C;font-weight:700">−65</td>
+<td style="text-align:center;color:#EF8E8C;font-weight:700">−0,52%</td>
+<td><span class="pill" style="background:rgba(100,181,246,.1);color:var(--blue);border:1px solid #084298">📥 Subsole · pend. proc.</span></td>
+</tr>
+<tr style="background:rgba(94,196,94,.1);font-weight:700;border-top:2px solid #3D7A1A">
+<td>TOTAL (14 activas)</td>
+<td style="text-align:center">444</td>
+<td style="text-align:right">196.315</td>
+<td style="text-align:center">442</td>
+<td style="text-align:right">196.553</td>
+<td style="text-align:center">443</td>
+<td style="text-align:right;color:#EF8E8C">+238</td>
+<td style="text-align:center;color:#EF8E8C">+0,12%</td>
+<td style="font-size:10px;color:var(--blue);font-weight:700">Agricom ✓ · Subsole pend.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>🔄 Conversión Calibres EU → Westfalia · Kilos por Proceso</h3>
+<p style="font-size:11px;color:var(--muted);margin:0 0 10px">
+      Conversión confirmada vs factura PRO-1076 (WK40): Cal12→32 · Cal14→40 · Cal16+Cal18→50 · Cal20→20 · Cal22→60 · Cal24+Cal26→70 · Cal28→84.
+    </p>
+<div style="overflow-x:auto">
+<table style="font-size:11.5px;min-width:760px">
+<thead>
+<tr style="background:#4A7C2F;color:#fff">
+<th style="text-align:left;padding:6px 8px">Calibre<br/>Westfalia</th>
+<th style="padding:4px 6px">EU equiv.</th>
+<th style="padding:4px 6px">G-2421<br/><span style="font-size:9px;font-weight:400">WK40 · PL-023244</span></th>
+<th style="padding:4px 6px">G-2422<br/><span style="font-size:9px;font-weight:400">WK40 · PL-023253</span></th>
+<th style="padding:4px 6px">G-2424<br/><span style="font-size:9px;font-weight:400">WK40 · PL-023272</span></th>
+<th style="padding:4px 6px">G-2425<br/><span style="font-size:9px;font-weight:400">WK40 · PL-023283</span></th>
+<th style="padding:4px 6px">G-2426<br/><span style="font-size:9px;font-weight:400">WK40 · PL-023295</span></th>
+<th style="padding:4px 6px">G-2427<br/><span style="font-size:9px;font-weight:400">WK41 · PL-023314</span></th>
+<th style="padding:4px 6px;background:#4A148C">G-2428<br/><span style="font-size:9px;font-weight:400">WK41 · PL-023329</span></th>
+<th style="padding:4px 6px;background:#6A1B9A">G-2430<br/><span style="font-size:9px;font-weight:400">WK41 · PL-023333</span></th>
+<th style="padding:4px 6px;background:#1A3C5E">G-2431<br/><span style="font-size:9px;font-weight:400">WK42 · PL-023340</span></th>
+<th style="padding:4px 6px;background:#0D3B4A">G-2433<br/><span style="font-size:9px;font-weight:400">WK42 · PL-023346</span></th>
+<th style="padding:4px 6px;background:#1B4A3A">G-2432<br/><span style="font-size:9px;font-weight:400">WK42 · PL-023342</span></th>
+<th style="padding:4px 6px;background:#3A1B4A">G-2434<br/><span style="font-size:9px;font-weight:400">WK42 · PL-023367</span></th>
+<th style="padding:4px 6px;background:#1565c0">G-2436<br/><span style="font-size:9px;font-weight:400">WK44 · Subsole</span></th>
+<th style="padding:4px 6px;background:#1565c0">G-2438<br/><span style="font-size:9px;font-weight:400">WK44 · Subsole</span></th>
+<th style="padding:4px 6px;background:#2E4A1C">TOTAL<br/><span style="font-size:9px;font-weight:400">kg</span></th>
+</tr>
+<tr style="background:rgba(94,196,94,.1);font-size:10px;color:var(--muted)">
+<td style="padding:3px 8px">Precio WK →</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center;color:var(--blue)">WK40</td>
+<td style="text-align:center;color:var(--blue)">WK40</td>
+<td style="text-align:center;color:var(--blue)">WK40</td>
+<td style="text-align:center;color:var(--blue)">WK40</td>
+<td style="text-align:center;color:var(--blue)">WK40</td>
+<td style="text-align:center;color:var(--purple)">WK41</td>
+<td style="text-align:center;color:var(--purple)">WK41</td>
+<td style="text-align:center;color:var(--purple)">WK41</td>
+<td style="text-align:center;color:var(--blue)">WK42</td>
+<td style="text-align:center;color:var(--blue)">WK42</td>
+<td style="text-align:center;color:#4DB6AC">WK42</td>
+<td style="text-align:center;color:#3A1B4A">WK42</td>
+<td style="text-align:center;color:var(--blue)">WK44</td>
+<td style="text-align:center;color:var(--blue)">WK44</td>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr style="background:rgba(94,196,94,.08)">
+<td style="font-weight:700;padding:5px 8px">Cal 32<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">$2,35</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cal 12</td>
+<td style="text-align:right">309</td><td style="text-align:right">886</td><td style="text-align:right">103</td>
+<td style="text-align:right;color:var(--muted)">—</td><td style="text-align:right;color:var(--muted)">—</td><td style="text-align:right">103</td><td style="text-align:right">546</td><td style="text-align:right;color:var(--muted)">—</td>
+<td style="text-align:right;color:var(--muted)">206</td><td style="text-align:right;color:var(--muted)">*</td>
+<td style="text-align:right;color:var(--muted)">—</td><td style="text-align:right;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(94,196,94,.1)">2.153</td>
+</tr>
+<tr>
+<td style="font-weight:700;padding:5px 8px">Cal 40<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">$2,35</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cal 14</td>
+<td style="text-align:right">1.236</td><td style="text-align:right">2.987</td><td style="text-align:right">1.236</td>
+<td style="text-align:right">309</td><td style="text-align:right">155</td><td style="text-align:right">484</td><td style="text-align:right">1.030</td><td style="text-align:right">412</td>
+<td style="text-align:right;color:var(--muted)">1.133</td><td style="text-align:right;color:var(--muted)">*</td>
+<td style="text-align:right">793</td><td style="text-align:right">154</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(94,196,94,.1)">9.929</td>
+</tr>
+<tr style="background:rgba(94,196,94,.08)">
+<td style="font-weight:700;padding:5px 8px">Cal 50<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">$2,35</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cal 16+18</td>
+<td style="text-align:right">6.737</td><td style="text-align:right">6.829</td><td style="text-align:right">4.429</td>
+<td style="text-align:right">2.369</td><td style="text-align:right">2.730</td><td style="text-align:right">6.077</td><td style="text-align:right">4.017</td><td style="text-align:right">3.533</td>
+<td style="text-align:right;color:var(--muted)">8.961</td><td style="text-align:right;color:var(--muted)">*</td>
+<td style="text-align:right">7.591</td><td style="text-align:right">1.458</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(94,196,94,.1)">54.731</td>
+</tr>
+<tr style="background:rgba(255,183,77,.1)">
+<td style="font-weight:700;padding:5px 8px">Cal 20<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">$2,10→1,90</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cal 20</td>
+<td style="text-align:right">4.110</td><td style="text-align:right">3.708</td><td style="text-align:right">2.802</td>
+<td style="text-align:right">1.040</td><td style="text-align:right">2.163</td><td style="text-align:right">3.556</td><td style="text-align:right">4.429</td><td style="text-align:right">1.658</td>
+<td style="text-align:right;color:var(--muted)">5.294</td><td style="text-align:right;color:var(--muted)">*</td>
+<td style="text-align:right">4.120</td><td style="text-align:right;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(255,183,77,.08)">32.880</td>
+</tr>
+<tr>
+<td style="font-weight:700;padding:5px 8px">Cal 60<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">$2,10</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cal 22</td>
+<td style="text-align:right">2.472</td><td style="text-align:right">1.145</td><td style="text-align:right">3.708</td>
+<td style="text-align:right;color:var(--muted)">—</td><td style="text-align:right">2.266</td><td style="text-align:right">2.835</td><td style="text-align:right">1.613</td><td style="text-align:right">1.998</td>
+<td style="text-align:right;color:var(--muted)">5.232</td><td style="text-align:right;color:var(--muted)">*</td>
+<td style="text-align:right">3.626</td><td style="text-align:right">3.349</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(94,196,94,.1)">28.243</td>
+</tr>
+<tr style="background:rgba(94,196,94,.08)">
+<td style="font-weight:700;padding:5px 8px">Cal 70<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">$1,90→1,50</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cal 24+26</td>
+<td style="text-align:right">721</td><td style="text-align:right">515</td><td style="text-align:right">680</td>
+<td style="text-align:right">721</td><td style="text-align:right">1.751</td><td style="text-align:right">1.648</td><td style="text-align:right">538</td><td style="text-align:right">3.010</td>
+<td style="text-align:right;color:var(--muted)">3.543</td><td style="text-align:right;color:var(--muted)">*</td>
+<td style="text-align:right">824</td><td style="text-align:right">2.397</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(94,196,94,.1)">16.347</td>
+</tr>
+<tr>
+<td style="font-weight:700;padding:5px 8px">Cal 84<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">$1,00→0,70</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cal 28</td>
+<td style="text-align:right">103</td><td style="text-align:right;color:var(--muted)">—</td><td style="text-align:right">309</td>
+<td style="text-align:right">206</td><td style="text-align:right">824</td><td style="text-align:right;color:var(--muted)">—</td><td style="text-align:right">977</td><td style="text-align:right">1.722</td>
+<td style="text-align:right;color:var(--muted)">1.839</td><td style="text-align:right;color:var(--muted)">0</td>
+<td style="text-align:right;color:var(--muted)">—</td><td style="text-align:right">3.685</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(94,196,94,.1)">9.664</td>
+</tr>
+<tr style="background:var(--surface)">
+<td style="font-weight:700;padding:5px 8px;color:#e67e22">Mdo. Interno<br/><span style="font-size:9px;font-weight:400">Cat D T/C $0,51→0,31</span></td>
+<td style="text-align:center;font-size:10px;color:var(--muted)">Cat D</td>
+<td style="text-align:right;color:#e67e22">331</td><td style="text-align:right;color:#e67e22">254</td><td style="text-align:right;color:#e67e22">522</td>
+<td style="text-align:right;color:#e67e22">1.745</td><td style="text-align:right;color:#e67e22">1.024</td><td style="text-align:right;color:#e67e22">1.129</td><td style="text-align:right;color:#e67e22">908</td><td style="text-align:right;color:#e67e22">822</td>
+<td style="text-align:right;color:#e67e22">982</td><td style="text-align:right;color:#e67e22">789</td>
+<td style="text-align:right;color:#e67e22">565</td><td style="text-align:right;color:#e67e22">920</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;color:var(--muted);background:var(--border)">9.991</td>
+</tr>
+<tr style="background:rgba(94,196,94,.15);font-weight:700;border-top:2px solid #3D7A1A;font-size:12px">
+<td style="padding:6px 8px">TOTAL CAT 1</td>
+<td style="text-align:center;font-size:10px;font-weight:400">kg exp.</td>
+<td style="text-align:right">15.688</td><td style="text-align:right">16.070</td><td style="text-align:right">13.266</td>
+<td style="text-align:right">4.645</td><td style="text-align:right">9.888</td><td style="text-align:right">14.702</td>
+<td style="text-align:right">13.149</td>
+<td style="text-align:right">12.332</td>
+<td style="text-align:right">11.454</td>
+<td style="text-align:right">14.755</td>
+<td style="text-align:right">16.954</td>
+<td style="text-align:right">11.043</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;background:rgba(94,196,94,.2)">153.946</td>
+</tr>
+<tr style="background:rgba(94,196,94,.1);font-size:11px;color:var(--ok)">
+<td style="padding:4px 8px;font-style:italic">USD estim.</td>
+<td style="text-align:center;font-size:9px;color:var(--muted)">precio WK</td>
+<td style="text-align:right;font-weight:600">~35.841</td><td style="text-align:right;font-weight:600">~35.534</td>
+<td style="text-align:right;font-weight:600">~29.092</td><td style="text-align:right;font-weight:600">~10.944</td>
+<td style="text-align:right;font-weight:600">~20.751</td><td style="text-align:right;font-weight:600">~31.191</td>
+<td style="text-align:right;font-weight:600">~25.553</td>
+<td style="text-align:right;font-weight:600">~21.542</td>
+<td style="text-align:right;font-weight:600">~22.695</td>
+<td style="text-align:right;font-weight:600">~25.945</td>
+<td style="text-align:right;font-weight:600">~34.175</td>
+<td style="text-align:right;font-weight:600">~14.809</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:rgba(94,196,94,.2)">~308.072</td>
+</tr>
+<tr style="background:rgba(206,147,216,.08);font-size:11px;color:var(--purple)">
+<td style="padding:4px 8px;font-style:italic">USD/kg estim.</td>
+<td style="text-align:center;font-size:9px;color:var(--muted)">Cat1+MdoInt</td>
+<td style="text-align:right;font-weight:600">~2,24</td><td style="text-align:right;font-weight:600">~2,18</td>
+<td style="text-align:right;font-weight:600">~2,11</td><td style="text-align:right;font-weight:600">~1,71</td>
+<td style="text-align:right;font-weight:600">~1,90</td><td style="text-align:right;font-weight:600">~1,97</td>
+<td style="text-align:right;font-weight:600">~1,84</td>
+<td style="text-align:right;font-weight:600">~1,66</td>
+<td style="text-align:right;font-weight:600">~1,81</td>
+<td style="text-align:right;font-weight:600">~1,67</td>
+<td style="text-align:right;font-weight:600">~1,95</td>
+<td style="text-align:right;font-weight:600">~1,24</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:700;background:#CE93D8">~1,88</td>
+</tr>
+<tr style="background:#1B5E20;color:#fff;font-weight:700;border-top:2px solid #0d3b13;font-size:12px">
+<td style="padding:6px 8px">TOTAL FACTURA<br/><span style="font-size:9px;font-weight:400">(Cat1 + Mdo. Int.)</span></td>
+<td style="text-align:center;font-size:10px;font-weight:400">todo cal.</td>
+<td style="text-align:right">16.019</td><td style="text-align:right">16.324</td><td style="text-align:right">13.788</td>
+<td style="text-align:right">6.390</td><td style="text-align:right">10.912</td><td style="text-align:right">15.831</td>
+<td style="text-align:right">14.057</td>
+<td style="text-align:right">13.154</td>
+<td style="text-align:right">12.436</td>
+<td style="text-align:right">15.544</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;background:#0d3b13">134.456</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="font-size:10px;color:var(--muted);margin-top:6px">
+      WK40: precios reales de PRO-1076. * G-2431 y G-2433: kilos totales correctos en fila TOTAL CAT1; desglose por calibre pendiente (se actualiza al recibir los PDFs). G-2433 AM=1.839 incluye Cal30(412)+Cal84EU(52,5)+Cal111(550,4).
+    </div>
+</div>
+</div>
+</div>
+<!-- ═══ MG PRECIOS WK41 ═══ -->
+<div class="page" id="facturacion">
+<div class="hdr">
+<div><h1>💰 Facturación — Paltas 2026</h1>
+<div style="margin-top:4px;font-size:12px;opacity:.9">Control por guía · Agricom/Westfalia · Subsole</div></div>
+<div class="meta">Temporada 2026</div>
+</div>
+<!-- Estado global -->
+<div class="warn-box" style="border-left-color:var(--ok);display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+<span style="font-size:15px;font-weight:700;color:var(--ok)">✓ Cat 1 — TODO FACTURADO</span>
+<span style="color:var(--muted)">|</span>
+<span style="font-size:14px;font-weight:700;color:var(--ok)">✓ Cat D — 8.085 kg retornados a fundo · todo recibido</span>
+<span style="color:var(--muted)">|</span>
+<span style="font-size:12px;color:var(--muted)">G-2444 + G-2449 (WK45) · Cat D 4.007 kg pendiente facturar</span>
+</div>
+<!-- KPI cards -->
+<div class="g4" style="margin-bottom:16px">
+<div class="kpi" style="border-left:3px solid var(--ok)">
+<div class="lbl">Total facturado</div>
+<div class="val" style="color:var(--ok)">$488.859.915</div>
+<div style="font-size:13px;font-weight:700;color:var(--ok);margin:3px 0">219.646 kg</div>
+<div class="sub">5 facturas emitidas · Agricom + Subsole</div>
+</div>
+<div class="kpi" style="border-left:3px solid var(--green)">
+<div class="lbl">Agricom — Cat 1</div>
+<div class="val" style="color:var(--ok)">$425.684.777</div>
+<div style="font-size:13px;font-weight:700;color:var(--ok);margin:3px 0">193.830 kg · USD 359.901</div>
+<div class="sub">F°1414 + F°1442 + F°1455 · TC prom. ~1.004</div>
+</div>
+<div class="kpi" style="border-left:3px solid var(--blue)">
+<div class="lbl">Subsole — Smdo + MI</div>
+<div class="val" style="color:var(--blue)">$63.175.138</div>
+<div style="font-size:13px;font-weight:700;color:var(--blue);margin:3px 0">25.816 kg</div>
+<div class="sub">F°1436 G-2436 + F°1441 G-2438 · 100% MN</div>
+</div>
+<div class="kpi" style="border-left:3px solid var(--warn)">
+<div class="lbl">Cat D retornado ✓</div>
+<div class="val" style="color:var(--ok)">8.085 kg</div>
+<div style="font-size:13px;font-weight:700;color:var(--ok);margin:3px 0">retornados a fundo</div>
+<div class="sub">facturado en F°1442 · G-2425/27/28/30/31/32/33/34 · Agricom</div>
+</div>
+</div>
+<!-- ══ TABLA AGRICOM ══ -->
+<div class="card" style="margin-bottom:14px">
+<h3 style="margin-bottom:10px">🌿 Agricom (Westfalia) — estado por guía</h3>
+<div class="tw"><table style="font-size:12px">
+<thead><tr>
+<th style="text-align:left">Guía</th>
+<th>WK</th>
+<th style="text-align:right">Kg Planta</th>
+<th style="text-align:right">Kg Cat 1</th>
+<th style="text-align:center">Cat 1<br/>✓?</th>
+<th style="text-align:right">Cat D</th>
+<th style="text-align:left">Estado Cat D</th>
+<th style="text-align:left">Factura</th>
+</tr></thead>
+<tbody>
+<tr style="background:var(--ok-bg)">
+<td style="font-weight:700">G-2421</td><td style="text-align:center">40</td>
+<td style="text-align:right">16.140</td><td style="text-align:right">15.683</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">331</td>
+<td><span class="pill" style="background:var(--ok-bg);color:var(--ok);font-size:10px">✓ Facturado F°1414</span></td>
+<td style="font-size:11px">F°1414 PRO-1076</td>
+</tr>
+<tr style="background:var(--ok-bg)">
+<td style="font-weight:700">G-2422</td><td style="text-align:center">40</td>
+<td style="text-align:right">16.448</td><td style="text-align:right">16.075</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">254</td>
+<td><span class="pill" style="background:var(--ok-bg);color:var(--ok);font-size:10px">✓ Facturado F°1414</span></td>
+<td style="font-size:11px">F°1414 PRO-1076</td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2424</td><td style="text-align:center">40</td>
+<td style="text-align:right">15.969</td><td style="text-align:right">13.920</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">522</td>
+<td><span class="pill" style="background:var(--ok-bg);color:var(--ok);font-size:10px">✓ Facturado F°1442 · rcbd G°131488</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr style="background:var(--surface)">
+<td style="font-weight:700">G-2425</td><td style="text-align:center">40</td>
+<td style="text-align:right">8.130</td><td style="text-align:right">6.333</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">1.745</td>
+<td><span class="pill" style="background:rgba(74,158,92,.15);color:var(--ok);font-size:10px">✓ Facturado F°1442 · retornado a fundo</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2426</td><td style="text-align:center">40–41</td>
+<td style="text-align:right">12.490</td><td style="text-align:right">11.386</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">1.024</td>
+<td><span class="pill" style="background:var(--ok-bg);color:var(--ok);font-size:10px">✓ Facturado F°1442 · rcbd G°131395</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr style="background:var(--surface)">
+<td style="font-weight:700">G-2427</td><td style="text-align:center">41</td>
+<td style="text-align:right">15.924</td><td style="text-align:right">14.695</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">1.129</td>
+<td><span class="pill" style="background:var(--ok-bg);color:var(--ok);font-size:10px">✓ Facturado T/C F°1442</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2428</td><td style="text-align:center">41</td>
+<td style="text-align:right">14.142</td><td style="text-align:right">13.151</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">908</td>
+<td><span class="pill" style="background:rgba(74,158,92,.15);color:var(--ok);font-size:10px">✓ Facturado F°1442 · retornado a fundo</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr style="background:var(--surface)">
+<td style="font-weight:700">G-2430</td><td style="text-align:center">41</td>
+<td style="text-align:right">13.235</td><td style="text-align:right">12.336</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">822</td>
+<td><span class="pill" style="background:rgba(74,158,92,.15);color:var(--ok);font-size:10px">✓ Facturado F°1442 · retornado a fundo</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2431</td><td style="text-align:center">42</td>
+<td style="text-align:right">12.512</td><td style="text-align:right">11.452</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">982</td>
+<td><span class="pill" style="background:rgba(74,158,92,.15);color:var(--ok);font-size:10px">✓ Facturado F°1442 · retornado a fundo</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2432</td><td style="text-align:center">42</td>
+<td style="text-align:right">17.550</td>
+<td style="text-align:right">16.954</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">565</td>
+<td><span class="pill" style="background:rgba(74,158,92,.15);color:var(--ok);font-size:10px">✓ Facturado F°1442 · retornado a fundo</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr style="background:var(--surface)">
+<td style="font-weight:700">G-2433</td><td style="text-align:center">42</td>
+<td style="text-align:right">15.620</td><td style="text-align:right">14.754</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">789</td>
+<td><span class="pill" style="background:rgba(74,158,92,.15);color:var(--ok);font-size:10px">✓ Facturado F°1442 · retornado a fundo</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2434</td><td style="text-align:center">42–43</td>
+<td style="text-align:right">12.030</td><td style="text-align:right">11.101</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="text-align:right">920</td>
+<td><span class="pill" style="background:rgba(74,158,92,.15);color:var(--ok);font-size:10px">✓ Facturado F°1442 · retornado a fundo</span></td>
+<td style="font-size:11px">F°1442 PRO-1108</td>
+</tr>
+</tbody>
+<tfoot>
+<tr style="background:var(--surface);font-weight:700">
+<td colspan="2" style="color:var(--muted);font-size:11px">G-2429 Nula excluida</td>
+<td style="text-align:right">202.875</td>
+<td style="text-align:right">140.886</td>
+<td style="text-align:center;color:var(--ok)">✓</td>
+<td style="text-align:right;color:var(--warn)">9.991</td>
+<td style="color:var(--ok);font-size:11px">facturado F°1414+F°1442 · 5.913 pend. retorno físico</td>
+<td></td>
+</tr>
+</tfoot>
+</table></div>
+</div>
+<!-- ══ TABLA SUBSOLE ══ -->
+<div class="card" style="margin-bottom:14px">
+<h3 style="margin-bottom:10px">🌿 Subsole — estado por guía</h3>
+<div class="tw"><table style="font-size:12px">
+<thead><tr>
+<th style="text-align:left">Guía</th>
+<th>WK</th>
+<th style="text-align:right">Kg Planta</th>
+<th style="text-align:right">Kg Facturado</th>
+<th style="text-align:left">Concepto</th>
+<th style="text-align:center">Estado</th>
+<th style="text-align:left">Factura</th>
+<th style="text-align:right">Total CLP</th>
+</tr></thead>
+<tbody>
+<tr style="background:var(--ok-bg)">
+<td style="font-weight:700">G-2436</td><td style="text-align:center">44</td>
+<td style="text-align:right">13.987</td><td style="text-align:right">13.635</td>
+<td style="font-size:11px">INF-6676 PROV · Smdo + MI · 0% export</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="font-size:11px">F°1436 OC433</td>
+<td style="text-align:right;font-weight:700">$33.425.137</td>
+</tr>
+<tr style="background:var(--ok-bg)">
+<td style="font-weight:700">G-2438</td><td style="text-align:center">44</td>
+<td style="text-align:right">15.620</td><td style="text-align:right">12.181</td>
+<td style="font-size:11px">INF-6813 PROV · Smdo 324 + MI 11.857 · 0% export</td>
+<td style="text-align:center"><span style="color:var(--ok);font-weight:700">✓</span></td>
+<td style="font-size:11px">F°1441</td>
+<td style="text-align:right;font-weight:700">$29.750.001</td>
+</tr>
+</tbody>
+<tfoot>
+<tr style="background:var(--surface);font-weight:700">
+<td colspan="3" style="color:var(--muted);font-size:11px">Subsole total</td>
+<td style="text-align:right;color:var(--ok)">25.816 kg</td>
+<td></td>
+<td style="text-align:center;color:var(--ok)">✓</td>
+<td></td>
+<td style="text-align:right;color:var(--ok)">$63.175.138</td>
+</tr>
+</tfoot>
+</table></div>
+</div>
+<!-- ══ FACTURAS EMITIDAS (resumen compacto) ══ -->
+<div class="card">
+<h3 style="margin-bottom:10px">🧾 Facturas emitidas</h3>
+<div class="tw"><table style="font-size:12px">
+<thead><tr>
+<th style="text-align:left">Factura</th>
+<th style="text-align:left">Fecha</th>
+<th style="text-align:left">Receptor</th>
+<th style="text-align:left">Referencia</th>
+<th style="text-align:right">Kg</th>
+<th style="text-align:right">Neto</th>
+<th style="text-align:right">Total con IVA</th>
+</tr></thead>
+<tbody>
+<tr style="background:var(--ok-bg)">
+<td style="font-weight:700;color:var(--ok)">F°1414</td>
+<td>30/09/2026</td>
+<td>Agricom</td>
+<td style="font-size:11px">PRO-1076 · G-2421+G-2422 WK40 · TC 970,46</td>
+<td style="text-align:right">32.343</td>
+<td style="text-align:right">$69.267K</td>
+<td style="text-align:right;font-weight:700">$82.428K</td>
+</tr>
+<tr style="background:var(--ok-bg)">
+<td style="font-weight:700;color:var(--ok)">F°1442</td>
+<td>30/10/2026</td>
+<td>Agricom</td>
+<td style="font-size:11px">PRO-1108 · G-2424–G-2434 WK40–42 · TC 993,22</td>
+<td style="text-align:right">133.119</td>
+<td style="text-align:right">$240.308K</td>
+<td style="text-align:right;font-weight:700">$285.967K</td>
+</tr>
+<tr style="background:rgba(100,181,246,.08)">
+<td style="font-weight:700;color:var(--blue)">F°1436</td>
+<td>30/10/2026</td>
+<td>Subsole</td>
+<td style="font-size:11px">OC433 · G-2436 WK44 · INF-6676 PROV</td>
+<td style="text-align:right">13.635</td>
+<td style="text-align:right">$28.088K</td>
+<td style="text-align:right;font-weight:700">$33.425K</td>
+</tr>
+<tr style="background:rgba(100,181,246,.08)">
+<td style="font-weight:700;color:var(--blue)">F°1441</td>
+<td>30/10/2026</td>
+<td>Subsole</td>
+<td style="font-size:11px">G-2438 WK44 · Smdo+MI · INF-6813 PROV</td>
+<td style="text-align:right">12.181</td>
+<td style="text-align:right">$25.000K</td>
+<td style="text-align:right;font-weight:700">$29.750K</td>
+</tr>
+<tr style="background:var(--ok-bg)">
+<td style="font-weight:700;color:var(--ok)">F°1455</td>
+<td>30/11/2026</td>
+<td>Agricom</td>
+<td style="font-size:11px">PRO-1171 · G-2444+G-2449 WK45 · TC 1.033,62</td>
+<td style="text-align:right">28.368</td>
+<td style="text-align:right">$48.143K</td>
+<td style="text-align:right;font-weight:700">$57.290K</td>
+</tr>
+</tbody>
+<tfoot>
+<tr style="font-weight:700;background:var(--surface)">
+<td colspan="4" style="color:var(--muted)">Total 5 facturas</td>
+<td style="text-align:right">219.646</td>
+<td style="text-align:right">$410.806K</td>
+<td style="text-align:right;color:var(--ok)">$488.860K</td>
+</tr>
+</tfoot>
+</table></div>
+<div style="font-size:10px;color:var(--muted);margin-top:8px">
+      F°1442 incluye G-2424 a G-2434 (WK40–42) · Cat D 9.991 kg facturado Sep+Oct · Cat D 8.085 kg retornados a fundo Rinconada ✓ · F°1455 incluye G-2444+G-2449 (WK45) Cat 1 · Cat D 4.007 kg WK45 pendiente facturar.
+    </div>
+</div>
+<script>
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+</script>
+<!-- ═══ RETORNOS ═══ -->
+<div class="page" id="retornos">
+<div class="hdr">
+<div><h1>🔄 Control de Retornos — Cat D / Cat 2F</h1>
+<div style="margin-top:4px;font-size:12px;opacity:.9">Fruta que vuelve desde Polpaico a Fundo Rinconada (Agricom · PA-NAC-GR)</div></div>
+<div class="meta">Temporada 2026</div>
+</div>
+<div class="warn-box">
+<strong>🧾 F°1414 (Sep): G-2421 (331 kg) + G-2422 (254 kg) = 585 kg Cat D · F°1442 (Oct): G-2424–G-2434 = 6.756 kg Cat D</strong><br/>
+    Recibido en fundo: <strong>8.085 kg Cat D</strong> + <strong>1.428 kg Cat 2F</strong> (G-2424) devueltos por Agricom · Facturado total Agricom: <strong>6.242 kg</strong> (F°1414: 585 + F°1442: 5.657) · Ajuste factura pendiente: <strong>919 kg</strong> (G-2434 error — facturado 1 kg, proceso 920 kg).<br/>
+    G-2444 + G-2449 (WK45): <strong>4.007 kg Cat D pendiente facturar</strong> (Cat 1 ya facturado F°1455 Nov).
+  </div>
+<div class="grid3" style="margin-bottom:16px">
+<div class="kpi">
+<div class="lbl">Total fruta a retornar</div>
+<div class="val">15.426 kg</div>
+<div class="sub">Cat D: 13.998 kg · Cat 2F: 1.428 kg · 14 procesos</div>
+</div>
+<div class="kpi" style="border-left:3px solid var(--ok)">
+<div class="lbl">Facturado por Agricom</div>
+<div class="val" style="color:var(--ok)">7.341 kg</div>
+<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">47,6%</div>
+<div class="sub">F°1414: 585 kg (Sep) · F°1442: 6.756 kg (Oct) · total Cat D WK40–42 facturado</div>
+</div>
+<div class="kpi" style="border-left:3px solid var(--ok)">
+<div class="lbl">Kg recibidos en fundo</div>
+<div class="val" style="color:var(--ok)">8.085 kg Cat D</div>
+<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">80,9%</div>
+<div class="sub">devuelto por Agricom vía 2 guías · Yoye facturó a clientes MN</div>
+</div>
+<div class="kpi" style="border-left:3px solid #e67e22">
+<div class="lbl">Cat D retornos completos</div>
+<div class="val" style="color:var(--ok)">0 kg</div>
+<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">0,0%</div>
+<div class="sub">facturado en F°1442 · pend. retorno a Yoye · G-2425/27/28/30/31/32/33/34</div>
+</div>
+</div>
+<div class="card">
+<h3>Detalle por proceso</h3>
+<table>
+<thead><tr>
+<th style="text-align:left">Proceso</th>
+<th style="text-align:left">Guía Yoye</th>
+<th>Cat D<br/><span style="font-size:9px;font-weight:400">esperado</span></th>
+<th>Cat 2F<br/><span style="font-size:9px;font-weight:400">esperado</span></th>
+<th>Total<br/><span style="font-size:9px;font-weight:400">a retornar</span></th>
+<th style="text-align:left">Guía Retorno<br/><span style="font-size:9px;font-weight:400">Agricom</span></th>
+<th>Fecha</th>
+<th>Tipo</th>
+<th>Kg recibidos</th>
+<th>Estado</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="font-weight:700">PL-023244</td>
+<td>G-2421</td>
+<td style="text-align:right">331</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">331 kg</td>
+<td style="font-weight:600">G° 131295<br/><span style="font-size:9px;color:var(--muted)">F°1414</span></td>
+<td style="text-align:center">30-SEP-2026</td>
+<td style="text-align:center;font-size:11px">CAT D T/C</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill fact">🧾 Facturado</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023253</td>
+<td>G-2422</td>
+<td style="text-align:right">254</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">254 kg</td>
+<td style="font-weight:600">G° 131295<br/><span style="font-size:9px;color:var(--muted)">F°1414</span></td>
+<td style="text-align:center">30-SEP-2026</td>
+<td style="text-align:center;font-size:11px">CAT D T/C</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill fact">🧾 Facturado</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023272</td>
+<td>G-2424</td>
+<td style="text-align:right">522</td>
+<td style="text-align:right;color:var(--purple);font-weight:600">1.428</td>
+<td style="text-align:right;font-weight:600">1.950 kg</td>
+<td style="font-weight:600">G° 131295 + G° 131488<br/><span style="font-size:9px;color:var(--muted)">F°1414 asig. + 13/10</span></td>
+<td style="text-align:center">30-SEP / 13-OCT</td>
+<td style="text-align:center;font-size:11px">CAT D T/C</td>
+<td style="text-align:right;font-weight:600;color:var(--ok)">1.950 kg<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">585 F°1414 + 1.365 G°131488</span></td>
+<td><span class="pill ok">✅ Recibido</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023283</td>
+<td>G-2425</td>
+<td style="text-align:right">1.745</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">1.745 kg</td>
+<td style="font-weight:600">G° 131488</td>
+<td style="text-align:center">13-OCT-2026</td>
+<td style="text-align:center;font-size:11px">CAT D T/C</td>
+<td style="text-align:right;font-weight:600;color:var(--purple)">365 kg<br/><span style="font-size:9px;font-weight:400;color:var(--muted)">rest. 1.380 kg</span></td>
+<td><span class="pill parc">🔄 Parcial</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023295</td>
+<td>G-2426</td>
+<td style="text-align:right">1.024</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">1.024 kg</td>
+<td style="font-weight:600">G° 131395</td>
+<td style="text-align:center">05-OCT-2026</td>
+<td style="text-align:center;font-size:11px">CAT D PRE<br/><span style="font-size:9px;color:var(--muted)">76 + 948 kg</span></td>
+<td style="text-align:right;font-weight:600;color:var(--ok)">1.024 kg</td>
+<td><span class="pill ok">✅ Recibido</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023314</td>
+<td>G-2427</td>
+<td style="text-align:right">1.129</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">1.129 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023329</td>
+<td>G-2428</td>
+<td style="text-align:right">908</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">908 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023333</td>
+<td>G-2430</td>
+<td style="text-align:right">822</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">822 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023340</td>
+<td>G-2431</td>
+<td style="text-align:right">982</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">982 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023346</td>
+<td>G-2433</td>
+<td style="text-align:right">789</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">789 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023342</td>
+<td>G-2432</td>
+<td style="text-align:right">565</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">565 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023367</td>
+<td>G-2434</td>
+<td style="text-align:right">920</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">920 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023460</td>
+<td>G-2444</td>
+<td style="text-align:right">1.580</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">1.580 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-size:11px;color:var(--muted)">CAT D T/C</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">PL-023469</td>
+<td>G-2449</td>
+<td style="text-align:right">2.427</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">2.427 kg</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:center;font-size:11px;color:var(--muted)">CAT D T/C</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td><span class="pill pend">⏳ Pendiente</span></td>
+</tr>
+<tr style="background:rgba(94,196,94,.1);font-weight:700;border-top:2px solid #3D7A1A">
+<td colspan="4">TOTAL</td>
+<td style="text-align:right">15.426 kg</td>
+<td colspan="3"></td>
+<td style="text-align:right;color:var(--ok)">9.513 kg</td>
+<td style="font-size:11px;color:var(--ok)">61,7% recibido</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="info-box" style="margin-top:12px">
+<strong>📌 Tipos de retorno Agricom (PA-NAC-GR):</strong><br/>
+<strong>CAT D T/C</strong> = Todo calibre (descarte general) ·
+    <strong>CAT D PRE</strong> = Pre-calibrado (bins de descarte separados por tamaño) ·
+    <strong>Cat 2F granel</strong> = Segunda categoría a granel (G-2424 · 1.428 kg).<br/>
+    Al recibir una guía: anotar número G°, fecha, tipo y kg · vincular al proceso correspondiente.
+  </div>
+</div>
+</div>
+<!-- ═══ CALIBRES ═══ -->
+<div class="page" id="calibres">
+<div class="hdr">
+<div><h1>📦 Calibres — Distribución Temporada 2026</h1>
+<div style="margin-top:4px;font-size:12px;opacity:.9">Palta Hass · Sistema calibre EU (Cal12–Cal28) · 14 procesos Agricom · Planta Polpaico · Temporada completa</div></div>
+<div class="meta">184.922 kg · 18.339 cj</div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+<div class="kpi" style="flex:1;min-width:130px">
+<div class="lbl">Cal dominante</div>
+<div class="val">Cal18</div>
+<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">21.8%</div>
+<div class="sub">39.780 kg export</div>
+</div>
+<div class="kpi" style="flex:1;min-width:130px">
+<div class="lbl">2° calibre</div>
+<div class="val">Cal20</div>
+<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">21.6%</div>
+<div class="sub">39.339 kg export</div>
+</div>
+<div class="kpi" style="flex:1;min-width:130px">
+<div class="lbl">Cal18+Cal20</div>
+<div class="val">79.120</div>
+<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">43.4%</div>
+<div class="sub">kg cal. medios · máx valor</div>
+</div>
+<div class="kpi" style="flex:1;min-width:130px;border-left:3px solid #e67e22">
+<div class="lbl">Cat D total</div>
+<div class="val" style="color:#e67e22">12.513</div>
+<div style="font-size:15px;font-weight:700;color:#e67e22;margin:3px 0">5,5%</div>
+<div class="sub">14 procesos Agricom · sobre kg planta proc. · a retornar</div>
+</div>
+</div>
+<div class="card">
+<h3>📊 Curva de calibres — Total Temporada (kg por calibre EU)</h3>
+<table style="width:100%;border-collapse:collapse;margin-top:8px">
+<tbody>
+<tr>
+<td style="width:60px;text-align:center;color:var(--blue)">Cal12</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">≥500g</td>
+<td style="width:55px;text-align:right;">2.256</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:6.3%;height:18px;background:#1565c0;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px;">1.2%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center;color:var(--blue)">Cal14</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">321-500g</td>
+<td style="width:55px;text-align:right;">11.268</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:31.5%;height:18px;background:#1976d2;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px;">6.2%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center;color:#42a5f5">Cal16</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">251-320g</td>
+<td style="width:55px;text-align:right;">24.921</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:69.7%;height:18px;background:rgba(100,181,246,.3);border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px;">13.7%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center; font-weight:700;color:var(--ok)">Cal18</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">221-280g</td>
+<td style="width:55px;text-align:right; font-weight:700;">39.780</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:100%;height:18px;background:#2E5A13;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px; font-weight:700;">21.8%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center; font-weight:700;color:var(--ok)">Cal20</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">201-220g</td>
+<td style="width:55px;text-align:right; font-weight:700;">39.339</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:98.9%;height:18px;background:#3D7A1A;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px; font-weight:700;">21.6%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center;color:#66BB6A">Cal22</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">180-200g</td>
+<td style="width:55px;text-align:right;">30.302</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:76.1%;height:18px;backgroundd:#66BB6A;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px;">16.2%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center;color:#e67e22">Cal24</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">170-179g</td>
+<td style="width:55px;text-align:right;">13.693</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:38.3%;height:18px;background:#e67e22;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px;">6.6%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center;color:#f39c12">Cal26</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">150-169g</td>
+<td style="width:55px;text-align:right;">8.034</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:22.5%;height:18px;background:#f39c12;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px;">3.8%</td>
+</tr>
+<tr>
+<td style="width:60px;text-align:center;color:#EF8E8C">Cal28</td>
+<td style="width:80px;font-size:10px;color:var(--muted)">140-149g</td>
+<td style="width:55px;text-align:right;">7.002</td>
+<td style="padding:0 8px">
+<div style="background:var(--border);border-radius:3px;height:18px;width:100%">
+<div style="width:19.6%;height:18px;background:#e74c3c;border-radius:3px;min-width:4px"></div>
+</div>
+</td>
+<td style="width:52px;text-align:center;font-size:11px;">3.8%</td>
+</tr>
+</tbody>
+</table>
+<div style="font-size:10px;color:var(--muted);margin-top:6px">Barras proporcionales al calibre mayor (Cal18 = 39.780 kg). % sobre total Cal12–Cal28.</div>
+</div>
+<div class="card" style="margin-top:12px;overflow-x:auto">
+<h3>📋 Kg por calibre × proceso</h3>
+<table style="border-collapse:collapse;min-width:900px;width:100%">
+<thead><tr style="background:#2E5A13;color:#fff">
+<th style="padding:6px 4px">Cal EU</th>
+<th style="padding:6px 4px;font-size:10px">Rango</th>
+<th style="font-size:10px">G-2421</th><th style="font-size:10px">G-2422</th><th style="font-size:10px">G-2424</th><th style="font-size:10px">G-2425</th><th style="font-size:10px">G-2426</th><th style="font-size:10px">G-2427</th><th style="font-size:10px">G-2428</th><th style="font-size:10px">G-2430</th><th style="font-size:10px">G-2431</th><th style="font-size:10px">G-2432</th><th style="font-size:10px">G-2433</th><th style="font-size:10px">G-2434</th><th style="font-size:10px;background:#1B5E20">G-2444</th><th style="font-size:10px;background:#1B5E20">G-2449</th>
+<th style="padding:6px 4px">TOTAL</th>
+<th style="padding:6px 4px">%</th>
+</tr></thead>
+<tbody><tr><td style="text-align:center;font-weight:700;color:var(--ok)">Cal12</td><td style="font-size:10px;color:var(--muted)">≥500g</td><td style="text-align:right;font-size:11px">309</td><td style="text-align:right;font-size:11px">886</td><td style="text-align:right;font-size:11px">103</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">103</td><td style="text-align:right;font-size:11px">546</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">72</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">134</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px;color:var(--ok)">—</td><td style="text-align:right;font-size:11px;color:var(--ok)">103</td><td style="text-align:right;font-weight:700">2.256</td><td style="text-align:center;font-size:11px">1.2%</td></tr><tr><td style="text-align:center;font-weight:700;color:var(--ok)">Cal14</td><td style="font-size:10px;color:var(--muted)">321-500g</td><td style="text-align:right;font-size:11px">1.236</td><td style="text-align:right;font-size:11px">2.987</td><td style="text-align:right;font-size:11px">1.236</td><td style="text-align:right;font-size:11px">309</td><td style="text-align:right;font-size:11px">155</td><td style="text-align:right;font-size:11px">484</td><td style="text-align:right;font-size:11px">1.030</td><td style="text-align:right;font-size:11px">412</td><td style="text-align:right;font-size:11px">494</td><td style="text-align:right;font-size:11px">793</td><td style="text-align:right;font-size:11px">639</td><td style="text-align:right;font-size:11px">154</td><td style="text-align:right;font-size:11px;color:var(--ok)">927</td><td style="text-align:right;font-size:11px;color:var(--ok)">412</td><td style="text-align:right;font-weight:700">11.268</td><td style="text-align:center;font-size:11px">6.2%</td></tr><tr><td style="text-align:center;font-weight:700;color:var(--ok)">Cal16</td><td style="font-size:10px;color:var(--muted)">251-320g</td><td style="text-align:right;font-size:11px">2.678</td><td style="text-align:right;font-size:11px">2.606</td><td style="text-align:right;font-size:11px">412</td><td style="text-align:right;font-size:11px">824</td><td style="text-align:right;font-size:11px">618</td><td style="text-align:right;font-size:11px">1.957</td><td style="text-align:right;font-size:11px">1.030</td><td style="text-align:right;font-size:11px">1.030</td><td style="text-align:right;font-size:11px">1.318</td><td style="text-align:right;font-size:11px">7.591</td><td style="text-align:right;font-size:11px">1.648</td><td style="text-align:right;font-size:11px">1.458</td><td style="text-align:right;font-size:11px;color:var(--ok)">824</td><td style="text-align:right;font-size:11px;color:var(--ok)">927</td><td style="text-align:right;font-weight:700">24.921</td><td style="text-align:center;font-size:11px">13.7%</td></tr><tr style="background:rgba(94,196,94,.1)"><td style="text-align:center;font-weight:700;color:var(--ok)">Cal18</td><td style="font-size:10px;color:var(--muted)">221-280g</td><td style="text-align:right;font-size:11px">4.059</td><td style="text-align:right;font-size:11px">4.223</td><td style="text-align:right;font-size:11px">4.017</td><td style="text-align:right;font-size:11px">1.545</td><td style="text-align:right;font-size:11px">2.112</td><td style="text-align:right;font-size:11px">4.120</td><td style="text-align:right;font-size:11px">2.987</td><td style="text-align:right;font-size:11px">2.503</td><td style="text-align:right;font-size:11px">3.121</td><td style="text-align:right;font-size:11px">4.120</td><td style="text-align:right;font-size:11px">2.874</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px;color:var(--ok)">1.720</td><td style="text-align:right;font-size:11px;color:var(--ok)">2.380</td><td style="text-align:right;font-weight:700;font-weight:700">39.780</td><td style="text-align:center;font-size:11px;font-weight:700">21.8%</td></tr><tr style="background:rgba(94,196,94,.1)"><td style="text-align:center;font-weight:700;color:var(--ok)">Cal20</td><td style="font-size:10px;color:var(--muted)">201-220g</td><td style="text-align:right;font-size:11px">4.110</td><td style="text-align:right;font-size:11px">3.708</td><td style="text-align:right;font-size:11px">2.802</td><td style="text-align:right;font-size:11px">1.040</td><td style="text-align:right;font-size:11px">2.163</td><td style="text-align:right;font-size:11px">3.556</td><td style="text-align:right;font-size:11px">4.429</td><td style="text-align:right;font-size:11px">1.658</td><td style="text-align:right;font-size:11px">2.822</td><td style="text-align:right;font-size:11px">3.626</td><td style="text-align:right;font-size:11px">2.472</td><td style="text-align:right;font-size:11px">3.349</td><td style="text-align:right;font-size:11px;color:var(--ok)">1.854</td><td style="text-align:right;font-size:11px;color:var(--ok)">1.751</td><td style="text-align:right;font-weight:700;font-weight:700">39.339</td><td style="text-align:center;font-size:11px;font-weight:700">21.6%</td></tr><tr><td style="text-align:center;font-weight:700;color:var(--ok)">Cal22</td><td style="font-size:10px;color:var(--muted)">180-200g</td><td style="text-align:right;font-size:11px">2.472</td><td style="text-align:right;font-size:11px">1.145</td><td style="text-align:right;font-size:11px">3.708</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">2.266</td><td style="text-align:right;font-size:11px">2.835</td><td style="text-align:right;font-size:11px">1.613</td><td style="text-align:right;font-size:11px">1.998</td><td style="text-align:right;font-size:11px">2.657</td><td style="text-align:right;font-size:11px">824</td><td style="text-align:right;font-size:11px">2.575</td><td style="text-align:right;font-size:11px">2.397</td><td style="text-align:right;font-size:11px;color:var(--ok)">3.730</td><td style="text-align:right;font-size:11px;color:var(--ok)">2.083</td><td style="text-align:right;font-weight:700">30.302</td><td style="text-align:center;font-size:11px">16.6%</td></tr><tr><td style="text-align:center;font-weight:700;color:var(--ok)">Cal24</td><td style="font-size:10px;color:var(--muted)">170-179g</td><td style="text-align:right;font-size:11px">412</td><td style="text-align:right;font-size:11px">309</td><td style="text-align:right;font-size:11px">412</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">1.236</td><td style="text-align:right;font-size:11px">927</td><td style="text-align:right;font-size:11px">538</td><td style="text-align:right;font-size:11px">1.774</td><td style="text-align:right;font-size:11px">721</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">1.133</td><td style="text-align:right;font-size:11px">2.447</td><td style="text-align:right;font-size:11px;color:var(--ok)">986</td><td style="text-align:right;font-size:11px;color:var(--ok)">2.800</td><td style="text-align:right;font-weight:700">13.693</td><td style="text-align:center;font-size:11px">7.5%</td></tr><tr><td style="text-align:center;font-weight:700;color:var(--ok)">Cal26</td><td style="font-size:10px;color:var(--muted)">150-169g</td><td style="text-align:right;font-size:11px">309</td><td style="text-align:right;font-size:11px">206</td><td style="text-align:right;font-size:11px">268</td><td style="text-align:right;font-size:11px">721</td><td style="text-align:right;font-size:11px">515</td><td style="text-align:right;font-size:11px">721</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">1.236</td><td style="text-align:right;font-size:11px">247</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">1.442</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px;color:var(--ok)">2.163</td><td style="text-align:right;font-size:11px;color:var(--ok)">206</td><td style="text-align:right;font-weight:700">8.034</td><td style="text-align:center;font-size:11px">4.4%</td></tr><tr><td style="text-align:center;font-weight:700;color:var(--ok)">Cal28</td><td style="font-size:10px;color:var(--muted)">140-149g</td><td style="text-align:right;font-size:11px">103</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">309</td><td style="text-align:right;font-size:11px">206</td><td style="text-align:right;font-size:11px">824</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">977</td><td style="text-align:right;font-size:11px">1.722</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px">—</td><td style="text-align:right;font-size:11px;color:var(--ok)">1.442</td><td style="text-align:right;font-size:11px;color:var(--ok)">1.419</td><td style="text-align:right;font-weight:700">7.002</td><td style="text-align:center;font-size:11px">3.8%</td></tr><tr style="color:var(--muted)"><td style="text-align:center;font-size:11px">Otros*</td><td style="font-size:10px;color:var(--muted)">Cal30/84/111</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">659</td><td style="text-align:right;font-size:11px;color:var(--muted)">1.688</td><td style="text-align:right;font-size:11px;color:var(--muted)">1.499</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">1.839</td><td style="text-align:right;font-size:11px;color:var(--muted)">—</td><td style="text-align:right;font-size:11px;color:var(--muted)">2.126</td><td style="text-align:right;font-size:11px;color:var(--muted)">516</td><td style="text-align:right;font-size:11px">8.327</td><td style="text-align:center;font-size:11px">4.6%</td></tr><tr style="background:rgba(255,183,77,.1)"><td style="text-align:center;color:#e67e22;font-weight:700">Cat D</td><td style="font-size:10px;color:var(--muted)">Mdo. Interno<br/><span style="font-size:9px">Cat D T/C</span></td><td style="text-align:right;font-size:11px;color:#e67e22">331</td><td style="text-align:right;font-size:11px;color:#e67e22">254</td><td style="text-align:right;font-size:11px;color:#e67e22">522</td><td style="text-align:right;font-size:11px;color:#e67e22">1.745</td><td style="text-align:right;font-size:11px;color:#e67e22">1.024</td><td style="text-align:right;font-size:11px;color:#e67e22">1.129</td><td style="text-align:right;font-size:11px;color:#e67e22">908</td><td style="text-align:right;font-size:11px;color:#e67e22">822</td><td style="text-align:right;font-size:11px;color:#e67e22">982</td><td style="text-align:right;font-size:11px;color:#e67e22">565</td><td style="text-align:right;font-size:11px;color:#e67e22">789</td><td style="text-align:right;font-size:11px;color:#e67e22">920</td><td style="text-align:right;font-size:11px;color:#e67e22">1.580</td><td style="text-align:right;font-size:11px;color:#e67e22">2.427</td><td style="text-align:right;font-weight:700;color:#e67e22">13.998</td><td style="text-align:center;font-size:11px;color:#e67e22">6.2%*</td></tr><tr style="background:rgba(206,147,216,.08)"><td style="text-align:center;color:var(--purple);font-weight:700">Cat 2</td><td style="font-size:10px;color:var(--muted)">2F/Cat N<br/><span style="font-size:9px">Granel/Interno</span></td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">1.428</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">—</td><td style="text-align:right;font-size:11px;color:var(--purple)">1.238</td><td style="text-align:right;font-weight:700;color:var(--purple)">2.666</td><td style="text-align:center;font-size:11px;color:var(--purple)">1.8%</td></tr></tbody>
+<tfoot><tr style="background:rgba(94,196,94,.15);font-weight:700;border-top:2px solid #3D7A1A"><td colspan="2" style="padding:6px 4px">TOTAL Cat1</td><td style="text-align:right;font-size:11px">15.688</td><td style="text-align:right;font-size:11px">16.070</td><td style="text-align:right;font-size:11px">13.266</td><td style="text-align:right;font-size:11px">4.645</td><td style="text-align:right;font-size:11px">9.888</td><td style="text-align:right;font-size:11px">14.702</td><td style="text-align:right;font-size:11px">13.149</td><td style="text-align:right;font-size:11px">12.332</td><td style="text-align:right;font-size:11px">11.454</td><td style="text-align:right;font-size:11px">16.954</td><td style="text-align:right;font-size:11px">12.916</td><td style="text-align:right;font-size:11px">9.804</td><td style="text-align:right;color:var(--ok);font-size:11px">15.771</td><td style="text-align:right;color:var(--ok);font-size:11px">12.597</td><td style="text-align:right">179.237</td><td style="text-align:center">100%</td></tr></tfoot>
+</table>
+<div style="font-size:10px;color:var(--muted);margin-top:5px">* Otros = Cal30/Cal84/Cal111 (G-2424/G-2425/G-2426/G-2433). Cat 2 = Cat2F (G-2424) · Cat N (G-2434). Cat D y Cat2 son fruta no exportada como Cat1.</div>
+</div>
+<div class="card" style="margin-top:12px">
+<h3>🍈 Calibres El Parque — Proceso 3529 · por guía (prorrata kg planta)</h3>
+<table style="width:100%;border-collapse:collapse;margin-top:6px"><thead><tr><th>Calibre</th><th>G-2514 kg</th><th>G-2517 kg</th><th>Total Cat1 kg</th><th>%</th></tr></thead><tbody>
+<tr><td style="text-align:center">Cal12</td><td style="text-align:right">237,8</td><td style="text-align:right">229,1</td><td style="text-align:right">466,9</td><td style="text-align:center">3,1%</td></tr>
+<tr><td style="text-align:center">Cal14</td><td style="text-align:right">1.095,9</td><td style="text-align:right">1.055,9</td><td style="text-align:right">2.151,8</td><td style="text-align:center">14,5%</td></tr>
+<tr><td style="text-align:center">Cal16</td><td style="text-align:right">1.690,4</td><td style="text-align:right">1.628,7</td><td style="text-align:right">3.319,1</td><td style="text-align:center">22,3%</td></tr>
+<tr><td style="text-align:center">Cal18</td><td style="text-align:right">1.726,6</td><td style="text-align:right">1.663,5</td><td style="text-align:right">3.390,1</td><td style="text-align:center">22,8%</td></tr>
+<tr><td style="text-align:center">Cal20</td><td style="text-align:right">1.168,3</td><td style="text-align:right">1.125,6</td><td style="text-align:right">2.293,9</td><td style="text-align:center">15,4%</td></tr>
+<tr><td style="text-align:center">Cal22 (incl. "60")</td><td style="text-align:right">791,8</td><td style="text-align:right">762,9</td><td style="text-align:right">1.554,7</td><td style="text-align:center">10,4%</td></tr>
+<tr><td style="text-align:center">Cal24/26 ("70")</td><td style="text-align:right">621,8</td><td style="text-align:right">599,0</td><td style="text-align:right">1.220,8</td><td style="text-align:center">8,2%</td></tr>
+<tr><td style="text-align:center">Cal28/30/96</td><td style="text-align:right">249,1</td><td style="text-align:right">240,0</td><td style="text-align:right">489,1</td><td style="text-align:center">3,3%</td></tr>
+</tbody>
+<tfoot><tr style="font-weight:700;border-top:2px solid #3D7A1A"><td style="text-align:center">TOTAL Cat1</td><td style="text-align:right">7.581,7</td><td style="text-align:right">7.304,7</td><td style="text-align:right">14.886,4</td><td style="text-align:center">100%</td></tr></tfoot></table>
+<div style="font-size:10px;color:var(--muted);margin-top:5px">G-2514: 737 cj · Comercial 1.070 kg · Merma 119 kg · G-2517: 711 cj · Comercial 1.031 kg · Merma 115 kg · Total 1.448 cj · 2.101 kg · 234 kg. Cuadro Agricom (arriba) no incluye El Parque.</div>
+</div>
+</div>
+</div></body>
+</html>

@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Procesos Mandarinas 2026 — Agrícola Yoye SPA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+:root{--azul:#1c3f64;--verde:#276221;--amari:#7a5800;--mora:#5b2d8e;--mora2:#4472c4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f0f4f8;color:#1a1a2e}
+.nav{display:flex;gap:6px;padding:10px 16px;background:#1c3f64;flex-wrap:wrap}
+.nav button{background:transparent;color:#fff;border:none;padding:6px 14px;border-radius:16px;cursor:pointer;font-size:12px;font-weight:700}
+.nav button.active{background:#fff;color:#1c3f64}
+.page{display:none;padding:16px}.page.active{display:block}
+.hdr{background:linear-gradient(135deg,#1c3f64,#2E75B6);color:#fff;border-radius:10px;padding:16px 20px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.hdr h1{font-size:18px}.meta{font-size:12px;opacity:.8;text-align:right}
+.kpi-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.kpi{flex:1;min-width:150px;background:#fff;border-radius:8px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kpi .val{font-size:22px;font-weight:700;color:#1c3f64}.kpi .lbl{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}.kpi .sub{font-size:11px;color:#aaa;margin-top:2px}
+.kpi.g .val{color:#276221}.kpi.a .val{color:#7a5800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.card{background:#fff;border-radius:8px;padding:14px 16px}
+.card h3{font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.sec{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{background:#1c3f64;color:#fff;padding:7px 8px;white-space:nowrap;text-align:center;font-size:11px}
+td{padding:6px 8px;border-bottom:1px solid #eef;text-align:center;white-space:nowrap}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f5f8ff}td.l{text-align:left}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.ok{background:#c6efce;color:#276221}.pend{background:#ffeb9c;color:#7a5800}.parcial{background:#e4d5f4;color:#5b2d8e}.com{background:#ffe4b5;color:#7f6000}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700}
+.badge-g{background:#c6efce;color:#276221}.badge-p{background:#e4d5f4;color:#5b2d8e}.badge-a{background:#ffeb9c;color:#7a5800}
+.warn-box{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px 14px;font-size:11px;color:#7a5800;margin-bottom:14px}
+.info-box{background:#e8f4fd;border-left:3px solid var(--azul);padding:10px 14px;border-radius:4px;font-size:12px;margin-bottom:14px}
+.guia-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.guia-card{background:#fff;border-radius:8px;padding:12px;border-left:4px solid #ccc}
+.guia-card.gc-pend{border-left-color:#F4B400}.guia-card.gc-parcial{border-left-color:#2E75B6}.guia-card.gc-proc{border-left-color:#276221}.guia-card.gc-com{border-left-color:#aaa}
+.guia-card .gnum{font-size:13px;font-weight:700;color:var(--azul)}.guia-card .gexp{font-size:11px;color:#666;margin:2px 0}.guia-card .gbins{font-size:11px;color:#888}.guia-card .gstatus{margin-top:6px}
+.exp-tab{padding:5px 14px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer;border:2px solid transparent}
+.exp-tab.active{border-color:var(--azul)}
+footer{text-align:center;padding:16px;color:#999;font-size:11px}
+@media(max-width:768px){.grid2,.grid3{grid-template-columns:1fr}}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button class="active" onclick="showPage('overview',this)">&#127818; Resumen</button>
+  <button onclick="showPage('detalle',this)">&#128203; Detalle Procesos</button>
+  <button onclick="showPage('calibres',this)">&#128230; Calibres</button>
+  <button onclick="showPage('guias',this)">&#128193; Estado Gu&#237;as</button>
+  <button onclick="showPage('exportadora',this)">&#127981; Por Exportadora</button>
+  <button onclick="showPage('facturacion',this)">&#128176; Facturaci&#243;n</button>
+  <button onclick="showPage('nacional',this)">&#127810; Mercado Nacional</button>
+  <button onclick="showPage('comparado',this)">&#128202; Comparado 2025&#8211;2026</button>
+</div>
+
+<!-- ═══ OVERVIEW ═══ -->
+<div id="overview" class="page active">
+  <div class="hdr">
+    <div><h1>&#127818; Dashboard Procesos &#8212; Mandarinas Temporada 2026</h1>
+    <div style="margin-top:5px;font-size:12px;opacity:.9" id="ovSubtitle">Agr&#237;cola Yoye SPA &middot; Sem. 33 &middot; 4 gu&#237;as enviadas</div></div>
+    <div class="meta" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap" id="ovBadges">
+      <span class="badge badge-g">0 procesos completos</span>
+      <span class="badge badge-a">5 pendientes</span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="ovExpBtns">
+    <button class="exp-tab active" onclick="ovSetExp('todas',this)">Todas</button>
+    <button class="exp-tab" onclick="ovSetExp('El Parque',this)" style="border-color:#2E75B6;color:#2E75B6">El Parque</button>
+    <button class="exp-tab" onclick="ovSetExp('Crispagold',this)" style="border-color:#70AD47;color:#70AD47">Crispagold</button>
+  </div>
+
+  <div class="grid2" style="margin-bottom:12px">
+    <div id="ovCardExport" style="background:#fff;border:2px solid #c6efce;border-radius:10px;padding:16px 20px"></div>
+    <div id="ovCardNacional" style="background:#fff;border:2px solid #ffeb9c;border-radius:10px;padding:16px 20px"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px" id="ovAvanceCard"></div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px" id="ovKpiRow"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>% Rendimiento export por proceso</h3>
+      <canvas id="rdtoChart" style="max-height:280px"></canvas>
+    </div>
+    <div class="card">
+      <h3>Avance por exportadora (bins)</h3>
+      <canvas id="binsChart" style="max-height:200px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DETALLE ═══ -->
+<div id="detalle" class="page">
+  <div class="hdr">
+    <div><h1>&#128203; Detalle Procesos &#8212; Mandarina Murcott</h1>
+    <div style="margin-top:5px;font-size:12px;opacity:.9">Resultados por gu&#237;a · 7 procesos &#8212; temporada completa</div></div>
+    <div class="meta">Sem. 33-34 &middot; 7 gu&#237;as &middot; 193 bins</div>
+  </div>
+
+  <!-- Cuadratura por exportadora -->
+  <div class="card" style="margin-bottom:14px">
+    <h3>Cuadratura por Exportadora</h3>
+    <table>
+      <thead><tr>
+        <th style="text-align:left">Exportadora</th>
+        <th>Gu&#237;as</th><th>Bins env.</th><th>Kg env.</th>
+        <th>Kg confirm.</th><th>Kg exp.</th><th>Rdto</th><th>Estado</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="l" style="font-weight:700;color:#2E75B6">El Parque SPA</td>
+          <td>5</td><td>144</td><td>57.203,00</td>
+          <td>&#8212;</td><td>47.873,40</td><td>83,7%</td>
+          <td><span class="pill ok">5 proc.</span></td>
+        </tr>
+        <tr>
+          <td class="l" style="font-weight:700;color:#70AD47">Crispagold S.A.</td>
+          <td>2</td><td>49</td><td>19.640,00</td>
+          <td>&#8212;</td><td>14.648,00</td><td>74,6%</td>
+          <td><span class="pill ok">2 proc.</span></td>
+        </tr>
+        <tr style="background:#e8f0fb;font-weight:700">
+          <td class="l">TOTAL</td>
+          <td>7</td><td>193</td><td>76.843,00</td>
+          <td>&#8212;</td><td>62.521,40</td><td>81,4%</td>
+          <td><span class="pill ok">7 proc.</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tabla detalle por guía -->
+  <div class="tw">
+  <table>
+    <thead>
+      <tr>
+        <th>Gu&#237;a</th><th>Variedad</th><th>Exp.</th><th>Cuartel</th>
+        <th>Bins</th><th>Kg env.</th><th>Kg exp.</th><th>Kg com.</th>
+        <th>Pre-cal.</th><th>Merma</th><th>% Rdto</th><th>Cajas</th>
+        <th>Proceso</th><th>Estado</th>
+      </tr>
+    </thead>
+    <tbody id="det-tbody">
+      <tr style="background:#f1f8ec">
+        <td class="l" style="font-weight:700">G-2410</td>
+        <td style="color:#276221;font-weight:700">Murcott</td><td>El Parque</td><td>Rinconada</td>
+        <td>29</td><td>11.564</td><td>9.372,20</td><td>2.013,50</td>
+        <td>0</td><td>178,30</td><td>81,1%</td><td>596</td>
+        <td>P-0729</td><td><span class="pill ok">&#10003; Procesado</span></td>
+      </tr>
+      <tr style="background:#f1f8ec">
+        <td class="l" style="font-weight:700">G-2411</td>
+        <td style="color:#276221;font-weight:700">Murcott</td><td>El Parque</td><td>Rinconada</td>
+        <td>30</td><td>12.039</td><td>9.727,90</td><td>2.161,00</td>
+        <td>0</td><td>150,10</td><td>80,8%</td><td>601</td>
+        <td>P-0752</td><td><span class="pill ok">&#10003; Procesado</span></td>
+      </tr>
+      <tr style="background:#f1f8ec">
+        <td class="l" style="font-weight:700">G-2412</td>
+        <td style="color:#276221;font-weight:700">Murcott</td><td>El Parque</td><td>Rinconada</td>
+        <td>30</td><td>12.027,00</td><td>10.301,80</td><td>1.541,00</td>
+        <td>0</td><td>184,20</td><td>85,7%</td><td>596</td>
+        <td>P-0766</td><td><span class="pill ok">&#10003; Procesado</span></td>
+      </tr>
+      <tr style="background:#f1f8ec">
+        <td class="l" style="font-weight:700">G-2413</td>
+        <td style="color:#276221;font-weight:700">Murcott</td><td>El Parque</td><td>Rinconada</td>
+        <td>27</td><td>10.681,50</td><td>9.047,00</td><td>1.473,50</td>
+        <td>0</td><td>161,00</td><td>84,7%</td><td>537</td>
+        <td>P-0776</td><td><span class="pill ok">&#10003; Procesado</span></td>
+      </tr>
+      <tr style="background:#f1f8ec">
+        <td class="l" style="font-weight:700">G-2409</td>
+        <td style="color:#276221;font-weight:700">Murcott</td><td>Crispagold</td><td>Rinconada</td>
+        <td>33</td><td>13.350,00</td><td>9.078,00</td><td>3.978,00</td>
+        <td>0</td><td>294,00</td><td>68,0%</td><td>534</td>
+        <td>MP-901</td><td><span class="pill ok">&#10003; Procesado</span></td>
+      </tr>
+      <tr style="background:#f1f8ec">
+        <td class="l" style="font-weight:700">G-2414</td>
+        <td style="color:#276221;font-weight:700">Murcott</td><td>Crispagold</td><td>Rinconada</td>
+        <td>16</td><td>6.290,00</td><td>5.570,00</td><td>442,00</td>
+        <td>0</td><td>278,00</td><td>88,6%</td><td>340</td>
+        <td>MP-972</td><td><span class="pill ok">&#10003; Procesado</span></td>
+      </tr>
+      <tr style="background:#f1f8ec">
+        <td class="l" style="font-weight:700">G-2416</td>
+        <td style="color:#276221;font-weight:700">Murcott</td><td>El Parque</td><td>Rinconada</td>
+        <td>28</td><td>10.891,50</td><td>9.424,50</td><td>1.301,50</td>
+        <td>0</td><td>165,50</td><td>86,5%</td><td>585</td>
+        <td>P-0849</td><td><span class="pill ok">&#10003; Procesado</span></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr style="background:#e8f0fb;font-weight:700">
+        <td class="l" colspan="4">TOTAL</td>
+        <td id="det-tot-bins">193</td>
+        <td id="det-tot-env">76.843,00</td>
+        <td id="det-tot-exp">62.521,40</td>
+        <td id="det-tot-com">12.910,50</td>
+        <td id="det-tot-pre">0</td>
+        <td id="det-tot-merma">1.411,10</td>
+        <td id="det-tot-rdto">81,4%</td>
+        <td id="det-tot-cajas">3.789</td>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+
+<!-- ═══ CALIBRES ═══ -->
+<div id="calibres" class="page">
+  <div class="hdr">
+    <div><h1>&#128230; Calibres &#8212; Mandarina Murcott</h1>
+    <div style="margin-top:5px;font-size:12px;opacity:.9">Distribuci&#243;n por calibre (kg y cajas)</div></div>
+    <div class="meta">Sem. 33</div>
+  </div>
+
+  <div class="info-box" id="calMeta">Sin procesos recibidos a&#250;n &#8212; los datos de calibres se ver&#225;n aqu&#237; al recibir los informes de proceso.</div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="calExpBtns">
+    <button class="exp-tab active" onclick="calSetExp('todas',this)">Todas</button>
+    <button class="exp-tab" onclick="calSetExp('EP',this)" style="border-color:#2E75B6;color:#2E75B6">El Parque</button>
+    <button class="exp-tab" onclick="calSetExp('CG',this)" style="border-color:#70AD47;color:#70AD47">Crispagold</button>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h3 id="calChartTitle">Kg exportados por calibre</h3>
+    <canvas id="barCalDetalle" style="max-height:260px"></canvas>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Distribuci&#243;n % por calibre</h3>
+      <div id="calBarChart" style="color:#aaa;font-size:12px;padding:12px 0">Sin datos a&#250;n</div>
+    </div>
+    <div class="card">
+      <h3>Tabla resumen calibres (cajas por guía)</h3>
+      <div id="calTablaResumen"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ESTADO GUÍAS ═══ -->
+<div id="guias" class="page">
+  <div class="hdr"><div><h1>&#128193; Estado de Gu&#237;as</h1>
+  <div style="margin-top:5px;font-size:12px;opacity:.9">7 gu&#237;as sem. 33-34 &middot; Seguimiento procesos</div></div>
+  <div class="meta">
+    <span class="badge badge-g">7 completas</span>&nbsp;
+    <span class="badge badge-a">0 pendientes</span>
+  </div></div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px" id="guiaFiltBtns">
+    <button class="exp-tab active" onclick="filterGuiaTable('todas',this)">Todas (7)</button>
+    <button class="exp-tab" style="border-color:#F4B400;color:#7a5800" onclick="filterGuiaTable('pend',this)">Pendientes (0)</button>
+    <button class="exp-tab" style="border-color:#276221;color:#276221" onclick="filterGuiaTable('proc',this)">Procesadas (7)</button>
+    <button class="exp-tab" style="border-color:#2E75B6;color:#2E75B6" onclick="filterGuiaTable('parcial',this)">Parcial (0)</button>
+  </div>
+
+  <div class="tw"><table id="guiaTable">
+    <thead><tr>
+      <th>Gu&#237;a</th><th>Variedad</th><th>Exportadora</th><th>Cuartel</th><th>Bins</th>
+      <th>Kg Env.</th><th>Estado</th><th>Proceso / Rdto</th>
+    </tr></thead>
+    <tbody id="guia-tbody"></tbody>
+    <tfoot><tr style="background:#e8f0fb;font-weight:700">
+      <td class="l" colspan="3">TOTAL (<span id="guia-tot-n">0</span> gu&#237;as)</td>
+      <td></td>
+      <td id="guia-tot-bins">0</td>
+      <td id="guia-tot-kg">0</td>
+      <td colspan="2"></td>
+    </tr></tfoot>
+  </table></div>
+  <div style="font-size:10px;color:#aaa;margin-top:6px">Totales seg&#250;n filtro activo &middot; Cuadratura completa por exportadora en la pesta&#241;a &#128203; Detalle Procesos.</div>
+</div>
+
+<!-- ═══ POR EXPORTADORA ═══ -->
+<div id="exportadora" class="page">
+  <div class="hdr">
+    <div><h1>&#127981; Control por Exportadora</h1>
+    <div style="margin-top:5px;font-size:12px;opacity:.9">Seguimiento de gu&#237;as, bins y rendimiento por exportadora</div></div>
+    <div class="meta">Temporada 2026 &middot; Sem. 33</div>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px" id="procExpBtns">
+    <button class="exp-tab active" onclick="procShowExp('todas',this)">Todas</button>
+    <button class="exp-tab" onclick="procShowExp('EP',this)" style="border-color:#2E75B6;color:#2E75B6">El Parque</button>
+    <button class="exp-tab" onclick="procShowExp('CG',this)" style="border-color:#70AD47;color:#70AD47">Crispagold</button>
+  </div>
+
+  <div id="procExpContent"></div>
+</div>
+
+<!-- ═══ FACTURACI&#211;N ═══ -->
+<div id="facturacion" class="page" style="padding:18px 20px">
+  <div class="hdr">
+    <div><h1>&#128176; Facturaci&#243;n &#8212; Mandarina Murcott 2026</h1>
+    <div style="margin-top:5px;font-size:12px;opacity:.9">Resumen de facturas por exportadora</div></div>
+    <div class="meta">Temporada 2026</div>
+  </div>
+
+  <!-- KPIs Murcott -->
+  <!-- KPIs Facturacion Murcott -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+    <div class="kpi a" style="flex:1;min-width:130px">
+      <div class="lbl">Kg Exportables totales</div>
+      <div class="val">62.521,40 kg</div>
+      <div class="sub">3.789 cajas &middot; EP + CG</div>
+    </div>
+    <div class="kpi" style="flex:1;min-width:130px;border-left:3px solid #276221">
+      <div class="lbl">Kg Facturados</div>
+      <div class="val">62.504,90 kg</div>
+      <div class="sub">99,97% del total exportado</div>
+    </div>
+    <div class="kpi" style="flex:1;min-width:130px;border-left:3px solid #276221">
+      <div class="lbl">Neto Facturado</div>
+      <div class="val">USD 22.735,81</div>
+      <div class="sub">$21.436.320 CLP neto</div>
+    </div>
+    <div class="kpi" style="flex:1;min-width:130px;border-left:3px solid #b8860b">
+      <div class="lbl">Pendiente de facturar</div>
+      <div class="val">16,50 kg</div>
+      <div class="sub">EP residual m&#237;nimo &middot; F-1427 28/10/2026</div>
+    </div>
+  </div>
+
+  <!-- Tabla comparativa Kg Exportados vs Facturados por exportadora -->
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px">
+    <thead>
+      <tr style="background:#2c5f2e;color:#fff;text-align:center">
+        <th style="padding:8px 10px;text-align:left">Exportadora</th>
+        <th style="padding:8px 10px">Kg Exportados</th>
+        <th style="padding:8px 10px">Cajas</th>
+        <th style="padding:8px 10px">Kg Facturados</th>
+        <th style="padding:8px 10px">Cajas Fac.</th>
+        <th style="padding:8px 10px">Neto USD</th>
+        <th style="padding:8px 10px">USD / kg</th>
+        <th style="padding:8px 10px">Neto CLP</th>
+        <th style="padding:8px 10px">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f8f8f8">
+        <td style="padding:8px 10px;font-weight:600">El Parque</td>
+        <td style="padding:8px 10px;text-align:right">47.873,40</td>
+        <td style="padding:8px 10px;text-align:right">2.915</td>
+        <td style="padding:8px 10px;text-align:right">47.856,90</td>
+        <td style="padding:8px 10px;text-align:right">2.675</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">USD 19.142,76</td>
+        <td style="padding:8px 10px;text-align:center;font-weight:600">USD 0,4000</td>
+        <td style="padding:8px 10px;text-align:right">$17.972.260</td>
+        <td style="padding:8px 10px;text-align:center"><span style="background:#fff3cd;color:#7a5800;padding:2px 8px;border-radius:10px;font-size:11px">F-1392+F-1404+F-1427 &middot; 16,5 kg pend.</span></td>
+      </tr>
+      <tr>
+        <td style="padding:8px 10px;font-weight:600">Crispagold</td>
+        <td style="padding:8px 10px;text-align:right">14.648,00</td>
+        <td style="padding:8px 10px;text-align:right">874</td>
+        <td style="padding:8px 10px;text-align:right">14.648,00</td>
+        <td style="padding:8px 10px;text-align:right">874</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">USD 3.593,05</td>
+        <td style="padding:8px 10px;text-align:center">USD 0,2453</td>
+        <td style="padding:8px 10px;text-align:right">$3.464.060</td>
+        <td style="padding:8px 10px;text-align:center"><span style="background:#d4edda;color:#155724;padding:2px 8px;border-radius:10px;font-size:11px">&#10003; F-1403 Cuadrada</span></td>
+      </tr>
+      <tr style="background:#eaf2ea;font-weight:700;border-top:2px solid #2c5f2e">
+        <td style="padding:8px 10px">TOTAL</td>
+        <td style="padding:8px 10px;text-align:right">62.521,40</td>
+        <td style="padding:8px 10px;text-align:right">3.789</td>
+        <td style="padding:8px 10px;text-align:right">62.504,90</td>
+        <td style="padding:8px 10px;text-align:right">3.549</td>
+        <td style="padding:8px 10px;text-align:right">USD 22.735,81</td>
+        <td style="padding:8px 10px;text-align:center">USD 0,3637</td>
+        <td style="padding:8px 10px;text-align:right">$21.436.320</td>
+        <td style="padding:8px 10px;text-align:center"><span style="background:#fff3cd;color:#7a5800;padding:2px 8px;border-radius:10px;font-size:11px">99,97% facturado</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Tabla detalle facturas emitidas -->
+  <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:8px">Facturas emitidas</div>
+  <table>
+    <thead><tr style="background:#1a3a5c;color:white">
+      <th style="text-align:left">Fecha</th>
+      <th>Factura</th>
+      <th>Exportadora</th>
+      <th>Variedad</th>
+      <th>Kg fac.</th>
+      <th>Cajas</th>
+      <th>USD</th>
+      <th>TC</th>
+      <th>Neto CLP</th>
+      <th>Estado</th>
+    </tr></thead>
+    <tbody>
+      <tr style="background:#f0fdf4">
+        <td>28/08/2026</td>
+        <td style="font-weight:700;color:#166534">F-1392</td>
+        <td style="font-weight:600;color:#2E75B6">El Parque</td>
+        <td>Murcott</td>
+        <td style="text-align:right">27.723,00</td>
+        <td style="text-align:right">1.623</td>
+        <td style="text-align:right;font-weight:700">USD 11.089,20</td>
+        <td style="text-align:right">$918,17</td>
+        <td style="text-align:right;font-weight:700">$10.181.771</td>
+        <td><span class="pill ok">&#10003; Emitida</span></td>
+      </tr>
+      <tr style="background:#f0fdf4">
+        <td>28/09/2026</td>
+        <td style="font-weight:700;color:#166534">F-1404</td>
+        <td style="font-weight:600;color:#2E75B6">El Parque</td>
+        <td>Murcott</td>
+        <td style="text-align:right">17.976,60</td>
+        <td style="text-align:right">1.052</td>
+        <td style="text-align:right;font-weight:700">USD 7.190,64</td>
+        <td style="text-align:right">$964,10</td>
+        <td style="text-align:right;font-weight:700">$6.932.496</td>
+        <td><span class="pill ok">&#10003; Emitida</span></td>
+      </tr>
+      <tr style="background:#FFF8E1">
+        <td>30/09/2026</td>
+        <td style="font-weight:700;color:#8B4500">F-1409</td>
+        <td style="font-weight:600;color:#2E75B6">El Parque</td>
+        <td>Mandarina Comercial<br><span style="font-size:10px;color:#888">Mercado Nacional</span></td>
+        <td style="text-align:right">1.670,00</td>
+        <td style="text-align:right">—</td>
+        <td style="text-align:right;font-weight:700">—</td>
+        <td style="text-align:right">—</td>
+        <td style="text-align:right;font-weight:700">$102.432</td>
+        <td><span class="pill ok">&#10003; Nacional</span></td>
+      </tr>
+      <tr style="background:#e6f4e6">
+        <td>28/09/2026</td>
+        <td style="font-weight:700;color:#166534">F-1403</td>
+        <td style="font-weight:600;color:#70AD47">Crispagold</td>
+        <td>Murcott</td>
+        <td style="text-align:right">14.648,00</td>
+        <td style="text-align:right">874</td>
+        <td style="text-align:right;font-weight:700">USD 3.593,05</td>
+        <td style="text-align:right">$964,10</td>
+        <td style="text-align:right;font-weight:700">$3.464.060</td>
+        <td><span class="pill ok">&#10003; Emitida</span></td>
+      </tr>
+    </tbody>
+      <tr style="background:#f0fdf4">
+        <td>28/10/2026</td>
+        <td style="font-weight:700;color:#166534">F-1427</td>
+        <td style="font-weight:600;color:#2E75B6">El Parque</td>
+        <td>Murcott</td>
+        <td style="text-align:right">2.157,30</td>
+        <td style="text-align:right">&#8212;</td>
+        <td style="text-align:right;font-weight:700">USD 862,92</td>
+        <td style="text-align:right">$994,29</td>
+        <td style="text-align:right;font-weight:700">$857.993</td>
+        <td><span class="pill ok">&#10003; Emitida</span></td>
+      </tr>
+    <tfoot>
+      <tr style="background:#e8f0fb;font-weight:700">
+        <td colspan="4" class="l">TOTAL (EP + CG)</td>
+        <td style="text-align:right">62.504,90 kg</td>
+        <td style="text-align:right">3.549</td>
+        <td style="text-align:right">USD 22.735,81</td>
+        <td>&#8212;</td>
+        <td style="text-align:right">$21.436.320</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div style="margin-top:10px;font-size:11px;color:#666;padding:8px;background:#f8f9fa;border-radius:6px">
+    Pendiente de facturar: <strong>16,50 kg</strong> (EP residual m&#237;nimo) &middot;
+    Kg exportados totales: 62.521,40 kg / 3.789 cajas &middot; Facturado: 62.504,90 kg (99,97%) &middot; F-1427 (28/10/2026) &middot; TC $994,29 &middot; US$862,92
+  </div>
+</div>
+
+<!-- ═══ NACIONAL ═══ -->
+<div id="nacional" class="page" style="padding:18px 20px">
+  <div class="hdr">
+    <div><h1>&#127810; Mercado Nacional &#8212; Mandarina Murcott</h1>
+    <div style="margin-top:5px;font-size:12px;opacity:.9">Fruta destinada a mercado nacional (kg comercial de los procesos)</div></div>
+    <div class="meta">Temporada 2026</div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+    <div class="kpi" style="flex:1;min-width:130px">
+      <div class="lbl">Kg comercial (nuestros registros)</div>
+      <div class="val">12.910,50 kg</div>
+      <div class="sub">EP 8.490,50 + CG 4.420,00</div>
+    </div>
+    <div class="kpi" style="flex:1;min-width:130px;border-left:3px solid #276221">
+      <div class="lbl">Kg facturados</div>
+      <div class="val">8.490,50 kg</div>
+      <div class="sub">F-1396 + F-1409 EP &middot; 65,8% del total</div>
+    </div>
+    <div class="kpi" style="flex:1;min-width:130px;border-left:3px solid #276221">
+      <div class="lbl">Neto CLP facturado</div>
+      <div class="val">$353.021</div>
+      <div class="sub">Total con IVA: $420.095</div>
+    </div>
+    <div class="kpi" style="flex:1;min-width:130px;border-left:3px solid #b8860b">
+      <div class="lbl">Kg pendientes de facturar</div>
+      <div class="val">4.420,00 kg</div>
+      <div class="sub">Solo CG pendiente &middot; EP cuadrado con F-1409</div>
+    </div>
+  </div>
+
+  <!-- Tabla comparativa kg registros vs facturados -->
+  <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px">
+    <thead>
+      <tr style="background:#2c5f2e;color:#fff;text-align:center">
+        <th style="padding:8px 10px;text-align:left">Exportadora</th>
+        <th style="padding:8px 10px">Kg comercial<br><span style="font-weight:400;font-size:10px">(nuestros registros)</span></th>
+        <th style="padding:8px 10px">Kg facturados</th>
+        <th style="padding:8px 10px">Diferencia</th>
+        <th style="padding:8px 10px">Neto CLP</th>
+        <th style="padding:8px 10px">IVA 19%</th>
+        <th style="padding:8px 10px">Total CLP</th>
+        <th style="padding:8px 10px">Liq. / Factura</th>
+        <th style="padding:8px 10px">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f8f8f8">
+        <td style="padding:8px 10px;font-weight:600">El Parque</td>
+        <td style="padding:8px 10px;text-align:right">8.490,50</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">8.490,50</td>
+        <td style="padding:8px 10px;text-align:right;color:#276221;font-weight:700">0,00</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">$353.021</td>
+        <td style="padding:8px 10px;text-align:right">$67.074</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">$420.095</td>
+        <td style="padding:8px 10px;text-align:center;font-size:11px">F-1396 + F-1409</td>
+        <td style="padding:8px 10px;text-align:center"><span style="background:#d4edda;color:#155724;padding:2px 8px;border-radius:10px;font-size:11px">&#10003; F-1396+F-1409 Cuadrada</span></td>
+      </tr>
+      <tr>
+        <td style="padding:8px 10px;font-weight:600">Crispagold</td>
+        <td style="padding:8px 10px;text-align:right">4.420,00</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">&#8212;</td>
+        <td style="padding:8px 10px;text-align:right;color:#856404">&#8722;4.420,00</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">&#8212;</td>
+        <td style="padding:8px 10px;text-align:right">&#8212;</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600">&#8212;</td>
+        <td style="padding:8px 10px;text-align:center;font-size:11px">Pendiente</td>
+        <td style="padding:8px 10px;text-align:center"><span style="background:#f8d7da;color:#721c24;padding:2px 8px;border-radius:10px;font-size:11px">Pendiente</span></td>
+      </tr>
+      <tr style="background:#eaf2ea;font-weight:700;border-top:2px solid #2c5f2e">
+        <td style="padding:8px 10px">TOTAL</td>
+        <td style="padding:8px 10px;text-align:right">12.910,50</td>
+        <td style="padding:8px 10px;text-align:right">8.490,50</td>
+        <td style="padding:8px 10px;text-align:right;color:#856404">&#8722;4.420,00</td>
+        <td style="padding:8px 10px;text-align:right">$353.021</td>
+        <td style="padding:8px 10px;text-align:right">$67.074</td>
+        <td style="padding:8px 10px;text-align:right">$420.095</td>
+        <td colspan="2"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-bottom:14px;font-size:11.5px;display:flex;flex-direction:column;gap:6px">
+    <div style="background:#e8f4f8;border-left:4px solid #17a2b8;padding:8px 12px;border-radius:4px;color:#555">
+      <strong>&#128203; G-2408 = G-2410 &mdash; Cuadrado:</strong>
+      La diferencia de &#8722;1.670 kg (G-2410) qued&#243; resuelta con F-1409 (30/09/2026) &middot; 1.670 kg &middot; $61,34/kg &middot; Neto $102.432 &middot; Total $121.894. EP Nacional cuadrado.
+    </div>
+  </div>
+  <div class="card">
+    <h3>Detalle nacional por proceso</h3>
+    <table>
+      <thead><tr>
+        <th>Gu&#237;a</th><th>Proceso</th><th>Exportadora</th>
+        <th>Kg env.</th><th>Kg exp.</th><th>Kg com./nacional</th><th>% com.</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="l" style="font-weight:700">G-2410</td><td>P-0729</td><td>El Parque</td>
+          <td>11.564</td><td>9.372,20</td><td style="font-weight:700;color:#7a5800">2.013,50</td><td>17,4%</td></tr>
+        <tr><td class="l" style="font-weight:700">G-2411</td><td>P-0752</td><td>El Parque</td>
+          <td>12.039</td><td>9.727,90</td><td style="font-weight:700;color:#7a5800">2.161,00</td><td>18,0%</td></tr>
+        <tr><td class="l" style="font-weight:700">G-2413</td><td>P-0776</td><td>El Parque</td>
+          <td>10.681,50</td><td>9.047,00</td><td style="font-weight:700;color:#7a5800">1.473,50</td><td>13,8%</td></tr>
+        <tr><td class="l" style="font-weight:700">G-2409</td><td>MP-901</td><td>Crispagold</td>
+          <td>13.350,00</td><td>9.078,00</td><td style="font-weight:700;color:#7a5800">3.978,00</td><td>29,8%</td></tr>
+        <tr><td class="l" style="font-weight:700">G-2412</td><td>P-0766</td><td>El Parque</td>
+          <td>12.027,00</td><td>10.301,80</td><td style="font-weight:700;color:#7a5800">1.541,00</td><td>12,8%</td></tr>
+        <tr><td class="l" style="font-weight:700">G-2414</td><td>MP-972</td><td>Crispagold</td>
+          <td>6.290,00</td><td>5.570,00</td><td style="font-weight:700;color:#7a5800">442,00</td><td>7,0%</td></tr>
+        <tr><td class="l" style="font-weight:700">G-2416</td><td>P-0849</td><td>El Parque</td>
+          <td>10.891,50</td><td>9.424,50</td><td style="font-weight:700;color:#7a5800">1.301,50</td><td>11,9%</td></tr>
+        <tr style="background:#e8f0fb;font-weight:700">
+          <td class="l" colspan="3">TOTAL</td>
+          <td>76.843,00</td><td>62.521,40</td><td style="color:#7a5800">12.910,50</td><td>16,8%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ COMPARADO ═══ -->
+<div id="comparado" class="page" style="padding:18px 20px">
+  <div class="hdr">
+    <div><h1>&#128202; Comparado 2025&#8211;2026 &#8212; Mandarina Murcott</h1>
+    <div style="margin-top:5px;font-size:12px;opacity:.9">Comparaci&#243;n de rendimiento y resultados entre temporadas</div></div>
+    <div class="meta">Temporadas 2025 &middot; 2026</div>
+  </div>
+
+  <!-- Tabla histórica -->
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="color:#1a3a5c">&#128207; Resumen por Temporada &#8212; Mandarina Murcott</h3>
+    <table>
+      <thead><tr>
+        <th style="text-align:left">M&#233;trica</th>
+        <th style="background:#374151;color:white">T-2025<br><span style="font-weight:400;font-size:11px">Cosecha 2025</span></th>
+        <th style="background:#166534;color:white">T-2026<br><span style="font-weight:400;font-size:11px">Cosecha 2026 (en curso)</span></th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="l">H&#225; Producci&#243;n</td><td>6,79</td><td><strong>5,93</strong></td></tr>
+        <tr><td class="l">Kg Cosecha total (incl. comercial)</td><td>170.826</td><td>76.843 *</td></tr>
+        <tr><td class="l">Kg enviados a proceso (export)</td><td>164.016</td><td>76.843 *</td></tr>
+        <tr><td class="l">Kg Exportaci&#243;n</td><td>122.751</td><td>62.521 *</td></tr>
+        <tr><td class="l">Rendimiento (sobre kg a proceso)</td><td>74,8%</td><td><strong style="color:#166534">81,4% *</strong></td></tr>
+        <tr style="font-weight:700"><td class="l">Kg Exp / H&#225;</td><td>18.078</td><td>10.543 *</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:6px;font-size:11px;color:#555">* T-2026: datos reales parciales al 26/08/2026 (7 gu&#237;as procesadas, temporada en curso). Kg cosecha 2025 incluye 3 gu&#237;as comerciales (6.810 kg).</div>
+  </div>
+
+  <!-- KPI lado a lado -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+    <div class="card" style="border-top:4px solid #374151">
+      <h3 style="color:#374151;margin-bottom:10px">&#8592; Temporada 2025</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="text-align:center;padding:10px;background:#f3f4f6;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Superficie</div>
+          <div style="font-size:20px;font-weight:700">6,79 ha</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f3f4f6;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Gu&#237;as / Bins</div>
+          <div style="font-size:18px;font-weight:700">11 / 425</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f3f4f6;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg enviados</div>
+          <div style="font-size:18px;font-weight:700">164.016</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f3f4f6;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg exportados</div>
+          <div style="font-size:18px;font-weight:700">122.751</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f3f4f6;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg exp / h&#225;</div>
+          <div style="font-size:18px;font-weight:700">18.078</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f3f4f6;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg nac/com</div>
+          <div style="font-size:18px;font-weight:700">32.102</div>
+        </div>
+        <div style="text-align:center;padding:12px;background:#374151;border-radius:6px;color:white;grid-column:1/-1">
+          <div style="font-size:11px;margin-bottom:2px">Rdto promedio</div>
+          <div style="font-size:28px;font-weight:700">74,8%</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border-top:4px solid #166534">
+      <h3 style="color:#166534;margin-bottom:10px">Temporada 2026 (en curso) &#8594;</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Superficie</div>
+          <div style="font-size:20px;font-weight:700;color:#166534">5,93 ha</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Gu&#237;as / Bins</div>
+          <div style="font-size:18px;font-weight:700;color:#166534">7 / 193</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg enviados</div>
+          <div style="font-size:18px;font-weight:700;color:#166534">76.843</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg exportados</div>
+          <div style="font-size:18px;font-weight:700;color:#166534">62.521</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg exp / h&#225; *</div>
+          <div style="font-size:18px;font-weight:700;color:#166534">10.543</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:6px">
+          <div style="font-size:10px;color:#555;margin-bottom:2px">Kg nac/com</div>
+          <div style="font-size:18px;font-weight:700;color:#166534">12.911</div>
+        </div>
+        <div style="text-align:center;padding:12px;background:#166534;border-radius:6px;color:white;grid-column:1/-1">
+          <div style="font-size:11px;margin-bottom:2px">Rdto promedio</div>
+          <div style="font-size:28px;font-weight:700">81,4%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla comparativa -->
+  <div class="card" style="margin-bottom:14px">
+    <h3>Comparativo Global &#8212; Murcott (datos de procesos)</h3>
+    <table>
+      <thead><tr>
+        <th style="text-align:left">M&#233;trica</th>
+        <th style="background:#374151;color:white">2025</th>
+        <th style="background:#166534;color:white">2026</th>
+        <th style="background:#1a3a5c;color:white">&#916;</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="l">Superficie</td><td>6,79 ha</td><td>5,93 ha</td><td style="color:#dc2626">&#8722;0,86 ha</td></tr>
+        <tr><td class="l">Gu&#237;as</td><td>11</td><td>7 *</td><td>&#8212;</td></tr>
+        <tr><td class="l">Bins</td><td>425</td><td>193 *</td><td>&#8212;</td></tr>
+        <tr><td class="l">Kg enviados</td><td>164.016</td><td>76.843 *</td><td>&#8212;</td></tr>
+        <tr><td class="l">Kg exportados</td><td>122.751</td><td>62.521 *</td><td>&#8212;</td></tr>
+        <tr><td class="l">Kg nac / comercial</td><td>32.102</td><td>12.911 *</td><td>&#8212;</td></tr>
+        <tr><td class="l">Merma (kg)</td><td>2.087</td><td>1.411 *</td><td>&#8212;</td></tr>
+        <tr><td class="l">Kg exp / h&#225;</td><td>18.078</td><td>10.543 *</td><td>&#8212;</td></tr>
+        <tr style="font-weight:700">
+          <td class="l">Rdto promedio</td>
+          <td style="background:#374151;color:white">74,8%</td>
+          <td style="background:#166534;color:white">81,4%</td>
+          <td style="color:#166534;font-size:16px">+6,6 pp</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:8px;font-size:11px;color:#555">* 2026 en curso (7 gu&#237;as procesadas). Kg exp/h&#225; parcial vs meta costeo: 143.497 kg/h&#225;.</div>
+  </div>
+
+  <!-- Detalle 2025 -->
+  <div class="card" style="margin-bottom:14px;border-top:3px solid #374151">
+    <h3 style="color:#374151">Temporada 2025 &#8212; por Exportadora</h3>
+    <table>
+      <thead><tr>
+        <th style="text-align:left">Exportadora</th><th>Gu&#237;as</th><th>Bins</th>
+        <th>Kg env.</th><th>Kg exp.</th><th>Kg nac.</th><th>Merma</th><th>Rdto</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="l" style="color:#7c3aed;font-weight:700">Subsole</td>
+          <td>7</td><td>270</td><td>104.281</td><td>75.563</td><td>20.484</td><td>1.149</td><td>72,5%</td>
+        </tr>
+        <tr>
+          <td class="l" style="color:#15803d;font-weight:700">Crispagold</td>
+          <td>4</td><td>155</td><td>59.735</td><td>47.188</td><td>11.618</td><td>938</td><td>79,0%</td>
+        </tr>
+        <tr style="background:#e5e7eb;font-weight:700">
+          <td class="l">TOTAL</td>
+          <td>11</td><td>425</td><td>164.016</td><td>122.751</td><td>32.102</td><td>2.087</td><td>74,8%</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:6px;font-size:11px;color:#555">Excluye 3 gu&#237;as comerciales (G-2013, G-2022, G-2024). Cuartel: Mirador.</div>
+  </div>
+
+  <!-- Detalle 2026 -->
+  <div class="card" style="margin-bottom:14px;border-top:3px solid #166534">
+    <h3 style="color:#166534">Temporada 2026 &#8212; por Exportadora (al d&#237;a)</h3>
+    <table>
+      <thead><tr>
+        <th style="text-align:left">Exportadora</th><th>Gu&#237;as</th><th>Bins</th>
+        <th>Kg env.</th><th>Kg exp.</th><th>Kg nac.</th><th>Merma</th><th>Rdto</th><th>Cajas</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="l" style="color:#1d4ed8;font-weight:700">El Parque</td>
+          <td>5</td><td>144</td><td>57.203</td><td>47.873</td><td>8.491</td><td>839</td><td>83,7%</td><td>2.915</td>
+        </tr>
+        <tr>
+          <td class="l" style="color:#15803d;font-weight:700">Crispagold</td>
+          <td>2</td><td>49</td><td>19.640</td><td>14.648</td><td>4.420</td><td>572</td><td>74,6%</td><td>874</td>
+        </tr>
+        <tr style="background:#d1fae5;font-weight:700">
+          <td class="l">TOTAL</td>
+          <td>7</td><td>193</td><td>76.843</td><td>62.521</td><td>12.911</td><td>1.411</td><td>81,4%</td><td>3.789</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:6px;font-size:11px;color:#555">Cuartel: Rinconada. Temporada en curso.</div>
+  </div>
+</div>
+<footer>Agr&#237;cola Yoye SPA &middot; Procesos Mandarinas 2026 &middot; Se actualiza al recibir cada informe de proceso</footer>
+
+<script>
+const CALS=['1XX','1X','1','2','3','4','36','5','40'];
+const CAL_COLORS=['#1a6aad','#2E75B6','#4493cc','#5aabde','#70BDE6','#2e7d32','#43a047','#e65100','#ef6c00'];
+const CAL_EP1_M=[19,111,36,156,161,74,33,0,6];
+const CAL_EP2_M=[15,14,55,100,185,146,17,53,16];
+const CAL_EP3_M=[0,8,22,93,180,128,20,74,12];
+const CAL_EP4_M=[0,5,36,97,249,128,69,0,12];   // G-2412 P-0766
+const CAL_EP5_M=[29,31,81,145,135,93,71,0,0];   // G-2416 P-0849
+const CAL_EP_TOT=[63,169,230,591,910,569,210,127,46]; // Total EP 5 proc
+// Crispagold usa sistema Costco (unidades/caja): 20,24,28,32,36,40
+const CAL_CG1_LABELS=['20','24','28','32','36','40'];
+const CAL_CG1_M=[29,86,140,136,77,66];
+const CAL_CG1_COLORS=['#1a6aad','#2E75B6','#4493cc','#5aabde','#70BDE6','#2e7d32'];
+
+const GUIAS=[
+  {g:2409,var:'Murcott',exp:'Crispagold',cuar:'Rinconada',bins:33,kg:13350,status:'proc',rdto:68.00,kg_exp:9078.00,kg_com:3978.00,pre:0,merma:294.00,cajas:534,kgcj:17.00,proceso:'MP-901'},
+  {g:2410,var:'Murcott',exp:'El Parque',cuar:'Rinconada',bins:29,kg:11564,status:'proc',rdto:81.05,kg_exp:9372.20,kg_com:2013.50,pre:0,merma:178.30,cajas:596,kgcj:15.72,proceso:'P-0729'},
+  {g:2411,var:'Murcott',exp:'El Parque',cuar:'Rinconada',bins:30,kg:12039,status:'proc',rdto:80.80,kg_exp:9727.90,kg_com:2161.00,pre:0,merma:150.10,cajas:601,kgcj:16.19,proceso:'P-0752'},
+  {g:2412,var:'Murcott',exp:'El Parque',cuar:'Rinconada',bins:30,kg:12027,status:'proc',rdto:85.66,kg_exp:10301.80,kg_com:1541.00,pre:0,merma:184.20,cajas:596,kgcj:17.28,proceso:'P-0766'},
+  {g:2413,var:'Murcott',exp:'El Parque',cuar:'Rinconada',bins:27,kg:10681.5,status:'proc',rdto:84.70,kg_exp:9047.00,kg_com:1473.50,pre:0,merma:161.00,cajas:537,kgcj:16.85,proceso:'P-0776'},
+  {g:2414,var:'Murcott',exp:'Crispagold',cuar:'Rinconada',bins:16,kg:6290,status:'proc',rdto:88.60,kg_exp:5570.00,kg_com:442.00,pre:0,merma:278.00,cajas:340,kgcj:16.38,proceso:'MP-972'},
+  {g:2416,var:'Murcott',exp:'El Parque',cuar:'Rinconada',bins:28,kg:10891.5,status:'proc',rdto:86.53,kg_exp:9424.50,kg_com:1301.50,pre:0,merma:165.50,cajas:585,kgcj:16.11,proceso:'P-0849'},
+];
+
+// ── GUIA TABLE ───────────────────────────────────────────────────────────────
+function buildGuiaTable(){
+  const tbody=document.getElementById('guia-tbody');
+  tbody.innerHTML='';
+  GUIAS.forEach(r=>{
+    const bg=r.status==='proc'?'#f1f8ec':r.status==='parcial'?'#eaf2fb':r.status==='com'?'#f5f5f5':'#fff';
+    const badge=r.status==='proc'?'<span class="pill ok">&#10003; Procesado</span>':
+                r.status==='parcial'?`<span class="pill parcial">Parcial ${r.proceso?'&middot; '+r.proceso:''}</span>`:
+                r.status==='com'?'<span class="pill com">Comercial</span>':
+                `<span class="pill pend">Pendiente</span>`;
+    const procInfo=r.status==='proc'?`${r.proceso||'&#8212;'} &middot; ${r.rdto}% rdto`:
+                    r.status==='parcial'?`${r.proceso||'&#8212;'} &middot; ${r.rdto_proc}% rdto`:
+                    '<span style="color:#bbb">&#8212;</span>';
+    tbody.innerHTML+=`<tr data-status="${r.status}" data-var="${r.var}" data-bins="${r.bins}" data-kg="${r.kg||0}" style="background:${bg}">
+      <td class="l" style="font-weight:700">G-${r.g}</td>
+      <td style="font-size:11px;color:#276221;font-weight:700">${r.var}</td>
+      <td>${r.exp}</td>
+      <td>${r.cuar}</td>
+      <td>${r.bins}</td>
+      <td>${r.kg?r.kg.toLocaleString('es-CL',{maximumFractionDigits:0}):'<span style="color:#bbb">&#8212;</span>'}</td>
+      <td>${badge}</td>
+      <td style="font-size:11px">${procInfo}</td>
+    </tr>`;
+  });
+  updateGuiaTotals();
+}
+function filterGuiaTable(status,btn){
+  window._guiaStatusFiltro=status;
+  document.querySelectorAll('#guiaFiltBtns .exp-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('#guia-tbody tr').forEach(tr=>{
+    const stOk=status==='todas'||tr.dataset.status===status;
+    tr.style.display=stOk?'':'none';
+  });
+  updateGuiaTotals();
+}
+function updateGuiaTotals(){
+  let n=0,bins=0,kg=0;
+  document.querySelectorAll('#guia-tbody tr').forEach(tr=>{
+    if(tr.style.display==='none') return;
+    n++;
+    bins+=parseFloat(tr.dataset.bins)||0;
+    kg+=parseFloat(tr.dataset.kg)||0;
+  });
+  document.getElementById('guia-tot-n').textContent=n;
+  document.getElementById('guia-tot-bins').textContent=bins.toLocaleString('es-CL');
+  document.getElementById('guia-tot-kg').textContent=kg?kg.toLocaleString('es-CL',{maximumFractionDigits:0})+' kg':'&#8212;';
+}
+
+// ── CALIBRES ─────────────────────────────────────────────────────────────────
+let calChart=null;
+window._calExpFiltro='todas';
+function calSetExp(key,btn){
+  window._calExpFiltro=key;
+  document.querySelectorAll('#calExpBtns .exp-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  buildCalibresTab();
+}
+function buildCalibresTab(){
+  const filt=window._calExpFiltro||'todas';
+  let calData,calLabel,calRows;
+  if(filt==='CG'){
+    // Crispagold: sistema Costco (20,24,28,32,36,40) — diferente a EP
+    document.getElementById('calMeta').textContent='Crispagold MP-901 (G-2409) · 33 bins · Sistema Costco (unidades/caja)';
+    document.getElementById('calChartTitle').textContent='Cajas por calibre — Crispagold MP-901 (G-2409)';
+    if(calChart) calChart.destroy();
+    calChart=new Chart(document.getElementById('barCalDetalle'),{
+      type:'bar',
+      data:{labels:CAL_CG1_LABELS,datasets:[{label:'Cajas',data:CAL_CG1_M,backgroundColor:CAL_CG1_COLORS,borderRadius:4}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Cajas'}},x:{grid:{display:false}}}}
+    });
+    const totCG=CAL_CG1_M.reduce((a,v)=>a+v,0)||1;
+    const barsCG=CAL_CG1_LABELS.map((c,i)=>{
+      const pct=(CAL_CG1_M[i]/totCG*100).toFixed(1);
+      return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px">'+
+        '<span style="min-width:28px;text-align:right;font-weight:700">'+c+'</span>'+
+        '<div style="flex:1;background:#eee;border-radius:4px;height:10px">'+
+          '<div style="width:'+pct+'%;background:'+CAL_CG1_COLORS[i]+';height:100%;border-radius:4px"></div>'+
+        '</div>'+
+        '<span style="min-width:34px;text-align:right">'+pct+'%</span>'+
+        '<span style="min-width:36px;text-align:right;color:#888">'+CAL_CG1_M[i]+' cj</span>'+
+      '</div>';
+    }).join('');
+    document.getElementById('calBarChart').innerHTML='<div style="font-size:10px;color:#888;margin-bottom:6px">Calibre = unidades/caja Costco (18 kg)</div>'+barsCG;
+    const calTabDiv=document.getElementById('calTablaResumen');
+    if(calTabDiv){
+      let tbl='<div style="overflow-x:auto"><table><thead><tr><th>Guía</th><th>Proceso</th>'+CAL_CG1_LABELS.map(c=>'<th>'+c+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+      const tt=CAL_CG1_M.reduce((a,v)=>a+v,0);
+      tbl+='<tr><td class="l" style="font-weight:700">G-2409</td><td>MP-901</td>'+CAL_CG1_M.map(v=>'<td>'+v+'</td>').join('')+'<td style="font-weight:700">'+tt+'</td></tr>';
+      tbl+='</tbody></table></div><div style="font-size:10px;color:#888;margin-top:4px">* Sistema Costco: calibres = unidades por caja 18 kg (diferente al sistema EP)</div>';
+      calTabDiv.innerHTML=tbl;
+    }
+    return;
+  } else {
+    calData=CAL_EP_TOT;calLabel='El Parque — 5 procesos (G-2410, G-2411, G-2412, G-2413, G-2416)';
+    calRows=[
+      {g:'G-2410',proc:'P-0729',cals:CAL_EP1_M},
+      {g:'G-2411',proc:'P-0752',cals:CAL_EP2_M},
+      {g:'G-2412',proc:'P-0766',cals:CAL_EP4_M},
+      {g:'G-2413',proc:'P-0776',cals:CAL_EP3_M},
+      {g:'G-2416',proc:'P-0849',cals:CAL_EP5_M},
+    ];
+  }
+  document.getElementById('calMeta').textContent=filt==='CG'
+    ? 'Crispagold — sin procesos recibidos aún.'
+    : '5 procesos recibidos de El Parque · G-2410, G-2411, G-2412, G-2413, G-2416';
+  document.getElementById('calChartTitle').textContent='Cajas por calibre — '+calLabel;
+  if(calChart) calChart.destroy();
+  calChart=new Chart(document.getElementById('barCalDetalle'),{
+    type:'bar',
+    data:{labels:CALS,datasets:[{label:'Cajas',data:calData,backgroundColor:CAL_COLORS,borderRadius:4}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'Cajas'}},x:{grid:{display:false}}}}
+  });
+  const tot=calData.reduce((a,v)=>a+v,0)||1;
+  const bars=CALS.map((c,i)=>{
+    const pct=(calData[i]/tot*100).toFixed(1);
+    return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11px">'+
+      '<span style="min-width:28px;text-align:right;font-weight:700">'+c+'</span>'+
+      '<div style="flex:1;background:#eee;border-radius:4px;height:10px">'+
+        '<div style="width:'+pct+'%;background:'+CAL_COLORS[i]+';height:100%;border-radius:4px"></div>'+
+      '</div>'+
+      '<span style="min-width:34px;text-align:right">'+pct+'%</span>'+
+      '<span style="min-width:36px;text-align:right;color:#888">'+calData[i]+' cj</span>'+
+    '</div>';
+  }).join('');
+  document.getElementById('calBarChart').innerHTML=bars;
+  const calTabDiv=document.getElementById('calTablaResumen');
+  if(!calTabDiv) return;
+  if(!calRows.length){calTabDiv.innerHTML='<div style="color:#aaa;font-size:12px;padding:12px 0">Sin procesos.</div>';return;}
+  let tbl='<div style="overflow-x:auto"><table><thead><tr><th>Guía</th><th>Proceso</th>'+CALS.map(c=>'<th>'+c+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+  calRows.forEach(r=>{
+    const t=r.cals.reduce((a,v)=>a+v,0);
+    tbl+='<tr><td class="l" style="font-weight:700">'+r.g+'</td><td>'+r.proc+'</td>'+r.cals.map(v=>'<td>'+v+'</td>').join('')+'<td style="font-weight:700">'+t+'</td></tr>';
+  });
+  const tt=calData.reduce((a,v)=>a+v,0);
+  tbl+='<tr style="background:#e8f0fb;font-weight:700"><td class="l" colspan="2">TOTAL</td>'+calData.map(v=>'<td>'+v+'</td>').join('')+'<td>'+tt+'</td></tr>';
+  tbl+='</tbody></table></div>';
+  calTabDiv.innerHTML=tbl;
+}
+
+// ── OVERVIEW DINÁMICO ─────────────────────────────────────────────────────────
+const EXP_ORDER=['El Parque','Crispagold'];
+const EXP_SHORT={'El Parque':'EP','Crispagold':'CG'};
+const EXP_BARCOLOR={'El Parque':'#2E75B6','Crispagold':'#70AD47'};
+window._ovFiltro='todas';
+
+function fmtKg(n){ return Math.round(n).toLocaleString('es-CL'); }
+function fmtPct(n){ return n.toFixed(1).replace('.',','); }
+
+function ovGuias(filterExp){
+  const base=GUIAS.filter(g=>g.status!=='com');
+  return filterExp==='todas'? base : base.filter(g=>g.exp===filterExp);
+}
+
+function ovComputeAgg(filterExp){
+  const gs=ovGuias(filterExp);
+  const procGs=gs.filter(g=>g.status==='proc');
+  const parGs=gs.filter(g=>g.status==='parcial');
+  const pendGs=gs.filter(g=>g.status==='pend');
+  const doneGs=procGs.concat(parGs).sort((a,b)=>EXP_ORDER.indexOf(a.exp)-EXP_ORDER.indexOf(b.exp)||a.g-b.g);
+  const kgProcesado=doneGs.reduce((a,g)=>a+(g.kg||0),0);
+  const kgExportable=procGs.reduce((a,g)=>a+(g.kg_exp||0),0);
+  const kgComercial=doneGs.reduce((a,g)=>a+(g.kg_com||0),0);
+  const cajas=doneGs.reduce((a,g)=>a+(g.cajas||0),0);
+  const kgPendienteKnown=pendGs.filter(g=>g.kg!=null).reduce((a,g)=>a+g.kg,0);
+  const hasUnknownPend=pendGs.some(g=>g.kg==null);
+  const binsProc=procGs.reduce((a,g)=>a+g.bins,0);
+  const binsParDone=parGs.reduce((a,g)=>a+(g.bins_proc||g.bins),0);
+  const binsPend=pendGs.reduce((a,g)=>a+g.bins,0);
+  const kgTotal=kgProcesado+kgPendienteKnown;
+  const binsTotal=binsProc+binsParDone+binsPend;
+  const comGs=GUIAS.filter(g=>g.status==='com'&&(filterExp==='todas'||g.exp===filterExp));
+  const kgGuiasComercial=comGs.reduce((a,g)=>a+(g.kg||0),0);
+  const binsGuiasComercial=comGs.reduce((a,g)=>a+g.bins,0);
+  const kgCosechaTotal=kgTotal+kgGuiasComercial;
+  const binsCosechaTotal=binsTotal+binsGuiasComercial;
+  return {gs,procGs,parGs,pendGs,doneGs,kgProcesado,kgExportable,kgComercial,cajas,
+    kgPendienteKnown,hasUnknownPend,binsProc,binsParDone,binsPend,
+    binsTotal,kgTotal,comGs,kgGuiasComercial,binsGuiasComercial,kgCosechaTotal,binsCosechaTotal};
+}
+
+function ovCardExportHTML(filterExp, doneGs){
+  if(!doneGs.length){
+    return `<div style="font-size:11px;font-weight:700;color:#276221;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">% Exportación (sobre Kg procesados)</div>
+    <div style="font-size:14px;color:#888;padding:24px 0">Sin procesos recibidos aún${filterExp!=='todas'?' para '+filterExp:''}.</div>`;
+  }
+  const agg=ovComputeAgg(filterExp);
+  const pct=agg.kgProcesado>0?fmtPct(agg.kgExportable/agg.kgProcesado*100):'0,0';
+  return `<div style="font-size:11px;font-weight:700;color:#276221;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">% Exportación (sobre Kg procesados)</div>
+  <div style="font-size:42px;font-weight:700;color:#276221;line-height:1">${pct}%</div>
+  <div style="font-size:12px;color:#888;margin:4px 0 12px">${fmtKg(agg.kgExportable)} kg export / ${fmtKg(agg.kgProcesado)} kg procesados</div>`;
+}
+
+function ovCardNacionalHTML(filterExp, doneGs){
+  if(!doneGs.length){
+    return `<div style="font-size:11px;font-weight:700;color:#7a5800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">% Nacional / COM (sobre Kg procesados)</div>
+    <div style="font-size:14px;color:#888;padding:24px 0">Sin procesos recibidos aún${filterExp!=='todas'?' para '+filterExp:''}.</div>`;
+  }
+  const agg=ovComputeAgg(filterExp);
+  const pct=agg.kgProcesado>0?fmtPct(agg.kgComercial/agg.kgProcesado*100):'0,0';
+  return `<div style="font-size:11px;font-weight:700;color:#7a5800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">% Nacional / COM (sobre Kg procesados)</div>
+  <div style="font-size:42px;font-weight:700;color:#7a5800;line-height:1">${pct}%</div>
+  <div style="font-size:12px;color:#888;margin:4px 0 12px">${fmtKg(agg.kgComercial)} kg nac. / ${fmtKg(agg.kgProcesado)} kg procesados</div>`;
+}
+
+function ovAvanceCardHTML(filterExp, agg){
+  const {procGs,parGs,pendGs,kgProcesado,kgPendienteKnown,kgTotal,binsProc,binsParDone,binsPend,hasUnknownPend}=agg;
+  const pctProc=kgTotal? kgProcesado/kgTotal*100 : 0;
+  const completoKg=procGs.reduce((a,g)=>a+(g.kg||0),0);
+  const parcialKg=parGs.reduce((a,g)=>a+(g.kg||0),0);
+  const pctCompletoKg=kgTotal? completoKg/kgTotal*100 : 0;
+  const pctParcialKg=kgTotal? parcialKg/kgTotal*100 : 0;
+  const pctPendKg=kgTotal? kgPendienteKnown/kgTotal*100 : 0;
+  const nProcesos=procGs.length+parGs.length;
+  const tilde=hasUnknownPend?'~':'', plus=hasUnknownPend?'+':'';
+  const titulo=filterExp==='todas'?'Avance de Procesamiento — Kg':'Avance de Procesamiento — Kg — '+filterExp;
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px">${titulo}</div>
+      <div style="font-size:11px;color:#888;margin-top:2px">${nProcesos} proceso${nProcesos===1?'':'s'} recibido${nProcesos===1?'':'s'} · ${pendGs.length} guía${pendGs.length===1?'':'s'} pendiente${pendGs.length===1?'':'s'}</div>
+    </div>
+    <div style="font-size:18px;font-weight:700;color:#1c3f64">${fmtPct(pctProc)}% Kg procesados</div>
+  </div>
+  <div style="background:#eee;border-radius:6px;height:14px;overflow:hidden;display:flex">
+    <div style="width:${pctCompletoKg}%;background:#276221;height:100%" title="Completo: ${fmtKg(completoKg)} kg"></div>
+    <div style="width:${pctParcialKg}%;background:#1565c0;height:100%" title="Parcial: ${fmtKg(parcialKg)} kg"></div>
+    <div style="width:${pctPendKg}%;background:#f0f0f0;height:100%"></div>
+  </div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:11px">
+    <span>■ <strong style="color:#276221">Completo:</strong> ${binsProc.toLocaleString('es-CL')} bins · ${fmtKg(completoKg)} kg (${procGs.length} procesos)</span>
+    ${parGs.length?`<span>■ <strong style="color:#1565c0">Parcial:</strong> ${binsParDone} bins · ${fmtKg(parcialKg)} kg</span>`:''}
+    <span>■ <strong style="color:#bbb">Pendiente:</strong> ${binsPend.toLocaleString('es-CL')} bins · ${tilde}${fmtKg(kgPendienteKnown)}${plus} kg</span>
+  </div>`;
+}
+
+function ovKpiRowHTML(filterExp, agg){
+  const {procGs,parGs,pendGs,doneGs,kgProcesado,kgExportable,kgComercial,cajas,kgPendienteKnown,kgTotal,binsProc,binsParDone,binsPend,binsTotal,hasUnknownPend,comGs,kgGuiasComercial,binsGuiasComercial,kgCosechaTotal,binsCosechaTotal}=agg;
+  const tilde=hasUnknownPend?'~':'', plus=hasUnknownPend?'+':'';
+  const pctProc=kgTotal? kgProcesado/kgTotal*100 : 0;
+  const pctPend=kgTotal? kgPendienteKnown/kgTotal*100 : 0;
+  const pctRdto=kgProcesado? kgExportable/kgProcesado*100 : null;
+  const pctCom=kgProcesado? kgComercial/kgProcesado*100 : null;
+  const kgMermaPre=kgProcesado-kgExportable-kgComercial;
+  const pctMermaPre=kgProcesado? kgMermaPre/kgProcesado*100 : null;
+  const nGuiasTotal=procGs.length+parGs.length+pendGs.length;
+  return `
+  <div class="kpi" style="flex:1;min-width:120px;border-left:3px solid #555"><div class="lbl">Total guías / Bins</div><div class="val">${nGuiasTotal} / ${binsTotal.toLocaleString('es-CL')}</div><div class="sub">122 bins · Sem. 33</div></div>
+  <div class="kpi g" style="flex:1;min-width:120px"><div class="lbl">Kg procesados</div><div class="val">${kgProcesado?fmtKg(kgProcesado)+' kg':'—'}</div><div style="font-size:15px;font-weight:700;color:#276221;margin:2px 0">${fmtPct(pctProc)}%</div><div class="sub">${procGs.length+parGs.length} procesos · ${(binsProc+binsParDone).toLocaleString('es-CL')} bins</div></div>
+  <div class="kpi a" style="flex:1;min-width:120px"><div class="lbl">Kg pendientes</div><div class="val">${tilde}${fmtKg(kgPendienteKnown)}${plus} kg</div><div style="font-size:15px;font-weight:700;color:#7a5800;margin:2px 0">${fmtPct(pctPend)}%</div><div class="sub">${binsPend.toLocaleString('es-CL')} bins · ${pendGs.length} guías</div></div>
+  <div class="kpi g" style="flex:1;min-width:120px"><div class="lbl">Kg exportables</div><div class="val">${kgProcesado?fmtKg(kgExportable)+' kg':'—'}</div><div style="font-size:15px;font-weight:700;color:#276221;margin:2px 0">${pctRdto!=null?fmtPct(pctRdto)+'% rdto':'—'}</div><div class="sub">Facturable</div></div>
+  <div class="kpi" style="flex:1;min-width:120px;border-left:3px solid #f4b400"><div class="lbl">Kg Comercial</div><div class="val" style="color:#7a5800">${kgProcesado?fmtKg(kgComercial)+' kg':'—'}</div><div style="font-size:15px;font-weight:700;color:#7a5800;margin:2px 0">${pctCom!=null?fmtPct(pctCom)+'%':'—'}</div><div class="sub">Nacional</div></div>
+  <div class="kpi" style="flex:1;min-width:120px;border-left:3px solid #5b2d8e"><div class="lbl">Cajas exportadas</div><div class="val" style="color:#5b2d8e">${cajas?cajas.toLocaleString('es-CL')+' cjs':'—'}</div><div class="sub">&nbsp;</div></div>`;
+}
+
+let rdtoChartInst=null;
+function buildRdtoChart(filterExp){
+  const agg=ovComputeAgg(filterExp);
+  const gs=agg.doneGs;
+  const canvas=document.getElementById('rdtoChart');
+  if(!canvas) return;
+  if(rdtoChartInst){ rdtoChartInst.destroy(); rdtoChartInst=null; }
+  if(!gs.length) return;
+  const labels=gs.map(g=>'G-'+g.g+(g.status==='parcial'?'★':'')+' ('+EXP_SHORT[g.exp]+')');
+  const data=gs.map(g=>g.status==='parcial'?g.rdto_proc:g.rdto);
+  const colors=gs.map(g=>EXP_BARCOLOR[g.exp]);
+  rdtoChartInst=new Chart(canvas,{
+    type:'bar',
+    data:{labels,datasets:[{label:'% Rdto Export',data,backgroundColor:colors,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},
+      scales:{x:{min:0,max:100,ticks:{callback:function(v){return v+'%';}}}}}
+  });
+}
+
+function renderOverview(filterExp){
+  const agg=ovComputeAgg(filterExp);
+  const {gs,procGs,parGs,pendGs,doneGs}=agg;
+
+  document.getElementById('ovSubtitle').textContent = filterExp==='todas'
+    ? 'Agrícola Yoye SPA · Sem. 33 · '+GUIAS.length+' guías enviadas'
+    : 'Agrícola Yoye SPA · Sem. 33 · '+gs.length+' guías · '+filterExp;
+
+  document.getElementById('ovBadges').innerHTML =
+    `<span class="badge badge-g">${procGs.length} procesos completos</span>`+
+    (parGs.length?`<span class="badge badge-p">${parGs.length} parcial</span>`:'')+
+    `<span class="badge badge-a">${pendGs.length} pendientes</span>`;
+
+  document.getElementById('ovCardExport').innerHTML = ovCardExportHTML(filterExp,doneGs);
+  document.getElementById('ovCardNacional').innerHTML = ovCardNacionalHTML(filterExp,doneGs);
+  document.getElementById('ovAvanceCard').innerHTML = ovAvanceCardHTML(filterExp,agg);
+  document.getElementById('ovKpiRow').innerHTML = ovKpiRowHTML(filterExp,agg);
+  buildRdtoChart(filterExp);
+}
+
+function ovSetExp(key,btn){
+  window._ovFiltro=key;
+  document.querySelectorAll('#ovExpBtns .exp-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderOverview(key);
+}
+
+// ── POR EXPORTADORA ──────────────────────────────────────────────────────────
+const PROC_EXP={
+  EP:{nombre:'El Parque SPA',color:'#2E75B6',guias:GUIAS.filter(g=>g.exp==='El Parque')},
+  CG:{nombre:'Crispagold S.A.',color:'#70AD47',guias:GUIAS.filter(g=>g.exp==='Crispagold')}
+};
+
+function procStatusBadge(s,proc){
+  if(s==='pend') return '<span class="pill pend">Pendiente</span>';
+  if(s==='parcial') return `<span class="pill parcial">Parcial ${proc?'· '+proc:''}</span>`;
+  if(s==='proc') return `<span class="pill ok">Procesado ${proc?'· '+proc:''}</span>`;
+  return '<span class="pill com">Comercial</span>';
+}
+function procExpCard(key,d){
+  const guias=d.guias;
+  if(!guias.length) return '';
+  const bins=guias.reduce((a,g)=>a+g.bins,0);
+  const kg=guias.filter(g=>g.kg).reduce((a,g)=>a+(g.kg||0),0);
+  const rdtos=guias.filter(g=>g.rdto||g.rdto_proc).map(g=>g.rdto||g.rdto_proc);
+  const rdtoAvg=rdtos.length?(rdtos.reduce((a,v)=>a+v,0)/rdtos.length).toFixed(1):'—';
+  const procBins=guias.filter(g=>g.status==='proc').reduce((a,g)=>a+g.bins,0);
+  const parciBins=guias.filter(g=>g.status==='parcial').reduce((a,g)=>a+g.bins,0);
+  const pendBins=guias.filter(g=>g.status==='pend').reduce((a,g)=>a+g.bins,0);
+  return `<div style="background:#fff;border:1px solid #dde4f0;border-radius:10px;padding:14px 16px;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:12px;height:12px;border-radius:50%;background:${d.color}"></div>
+      <span style="font-size:14px;font-weight:700;color:${d.color}">${d.nombre}</span>
+    </div>
+    <div class="grid3" style="gap:10px;margin-bottom:12px">
+      <div style="background:#f5f8ff;border-radius:8px;padding:10px 12px">
+        <div style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px">Guías / Bins</div>
+        <div style="font-size:20px;font-weight:700;color:#1c3f64">${guias.length} / ${bins}</div>
+      </div>
+      <div style="background:#f5f8ff;border-radius:8px;padding:10px 12px">
+        <div style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px">Kg enviados</div>
+        <div style="font-size:20px;font-weight:700;color:#1c3f64">${kg>0?Math.round(kg).toLocaleString('es-CL'):'—'}</div>
+      </div>
+      <div style="background:#f5f8ff;border-radius:8px;padding:10px 12px">
+        <div style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px">Rdto prom.</div>
+        <div style="font-size:20px;font-weight:700;color:${rdtoAvg!=='—'?'#276221':'#888'}">${rdtoAvg}%</div>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;font-size:11px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span style="min-width:72px;color:#888">Procesado</span>
+        <div style="flex:1;background:#eee;border-radius:4px;height:6px"><div style="width:${bins>0?Math.round(procBins/bins*100):0}%;background:#276221;height:100%;border-radius:4px"></div></div>
+        <span style="min-width:32px;text-align:right">${procBins} bins</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span style="min-width:72px;color:#888">Parcial</span>
+        <div style="flex:1;background:#eee;border-radius:4px;height:6px"><div style="width:${bins>0?Math.round(parciBins/bins*100):0}%;background:#2E75B6;height:100%;border-radius:4px"></div></div>
+        <span style="min-width:32px;text-align:right">${parciBins} bins</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="min-width:72px;color:#888">Pendiente</span>
+        <div style="flex:1;background:#eee;border-radius:4px;height:6px"><div style="width:${bins>0?Math.round(pendBins/bins*100):0}%;background:#F4B400;height:100%;border-radius:4px"></div></div>
+        <span style="min-width:32px;text-align:right">${pendBins} bins</span>
+      </div>
+    </div>
+    <table><thead><tr>
+      <th style="text-align:left">Guía</th><th>Variedad</th><th>Cuartel</th><th>Bins</th><th>Kg enviados</th><th>Rdto</th><th>Estado</th>
+    </tr></thead><tbody>
+      ${guias.map(g=>`<tr>
+        <td class="l" style="font-weight:700">G-${g.g}</td>
+        <td style="font-size:10px;background:#f0f4fa;color:#276221;font-weight:700;border-radius:8px;padding:2px 6px">${g.var}</td>
+        <td>${g.cuar}</td><td>${g.bins}</td>
+        <td>${g.kg?g.kg.toLocaleString('es-CL',{maximumFractionDigits:0}):'—'}</td>
+        <td>${(g.rdto||g.rdto_proc)?(g.rdto||g.rdto_proc)+'%':'—'}</td>
+        <td>${procStatusBadge(g.status,g.proceso)}</td>
+      </tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+function procShowExp(key,btn){
+  window._procExpFiltro=key;
+  document.querySelectorAll('#procExpBtns .exp-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const cont=document.getElementById('procExpContent');
+  if(key==='todas'){
+    let _totBins=0,_totGuias=0;
+    const comp=`<div style="background:#fff;border:1px solid #dde4f0;border-radius:10px;padding:14px 16px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:700;color:#1c3f64;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Comparación rendimiento</div>
+      ${['EP','CG'].map(k=>{
+        const d=PROC_EXP[k];
+        const rs=d.guias.filter(g=>g.rdto||g.rdto_proc).map(g=>g.rdto||g.rdto_proc);
+        const avg=rs.length?(rs.reduce((a,v)=>a+v,0)/rs.length).toFixed(1):'—';
+        const bins=d.guias.reduce((a,g)=>a+g.bins,0);
+        _totBins+=bins;_totGuias+=d.guias.length;
+        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px">
+          <span style="min-width:90px;font-weight:700;color:${d.color}">${d.nombre.split(' ').slice(0,2).join(' ')}</span>
+          <div style="flex:1;background:#eee;border-radius:4px;height:8px"><div style="width:${avg!=='—'?avg:0}%;background:${d.color};height:100%;border-radius:4px"></div></div>
+          <span style="min-width:44px;text-align:right;font-weight:700">${avg}%</span>
+          <span style="color:#888;min-width:52px;text-align:right">${bins} bins</span>
+        </div>`;
+      }).join('')}
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #dde4f0;font-size:12px">
+        <span style="min-width:90px;font-weight:700;color:#1c3f64">TOTAL</span>
+        <span style="flex:1;color:#888">${_totGuias} guías</span>
+        <span style="font-weight:700;color:#1c3f64">${_totBins.toLocaleString('es-CL')} bins</span>
+      </div>
+    </div>`;
+    cont.innerHTML=comp+['EP','CG'].map(k=>procExpCard(k,PROC_EXP[k])).join('');
+  } else {
+    cont.innerHTML=procExpCard(key,PROC_EXP[key]);
+  }
+}
+
+// ── SHOWPAGE ─────────────────────────────────────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='calibres') buildCalibresTab();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+(function(){
+  // Bins chart — Pendiente por exportadora
+  var c2=document.getElementById('binsChart');
+  if(c2){
+    new Chart(c2,{
+      type:'bar',
+      data:{
+        labels:['El Parque','Crispagold'],
+        datasets:[
+          {label:'Procesado',data:[144,49],backgroundColor:'#276221',borderRadius:4},
+          {label:'Parcial',data:[0,0],backgroundColor:'#2E75B6',borderRadius:4},
+          {label:'Pendiente',data:[0,0],backgroundColor:'#F4B400',borderRadius:4}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:true,
+        plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}},
+        scales:{x:{stacked:true},y:{stacked:true,ticks:{font:{size:10}}}}
+      }
+    });
+  }
+  renderOverview('todas');
+  buildGuiaTable();
+  procShowExp('todas', document.querySelector('#procExpBtns button'));
+  showPage('overview', document.querySelector('.nav button'));
+})();
+
+</script>
+</body>
+</html>

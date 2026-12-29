@@ -126,18 +126,18 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 <div class="topbar-right">Dashboard procesos<br/>Actualizado 22/12/2026</div>
 </div>
 <div class="nav">
-<button class="active" onclick="showPage('overview',this)">📊 Resumen <span class="badge badge-p">23 activas</span></button>
+<button class="active" onclick="showPage('overview',this)">📊 Resumen <span class="badge badge-p">25 activas</span></button>
 <button onclick="showPage('guias',this)">📋 Estado Guías</button>
 <button onclick="showPage('precios',this)">💲 MG Precios</button>
 <button onclick="showPage('facturacion',this)">💰 Facturación</button>
 <button onclick="showPage('calibres',this)">📦 Calibres</button>
-<button onclick="showPage('retornos',this)">🔄 Retornos <span class="badge badge-ok">8.085 kg rcbd.</span></button>
+<button onclick="showPage('retornos',this)">🔄 Retornos <span class="badge badge-ok">10.231 kg rcbd.</span></button>
 </div>
 <!-- ═══ RESUMEN ═══ -->
 <div class="page active" id="overview">
 <div class="hdr">
 <div><h1>📊 Resumen — Paltas Hass 2026</h1>
-<div style="margin-top:4px;font-size:12px;opacity:.9">23 guías activas · 🚚 G-2538 (Dole, 47 bins) + G-2542 (Agricom, 28 bins) + G-2546 (Agricom, 26 bins) WK52 en tránsito · G-2528 (Dole) WK51 procesada GP-61056 · 12.216 kg → 10.613 kg Cat1 (86,9%) · 12 Agricom (WK40–42) + 2 Subsole (WK44) procesadas · G-2444 + G-2449 (Agricom) WK45 procesadas · G-2452 (Dole) WK45 · GP-60164 procesada · G-2514 y G-2517 (El Parque) WK50 procesadas (proceso 3529, prorrata por guía) · 17.222 kg → 14.886 kg Cat1 · G-2429 anulada</div></div>
+<div style="margin-top:4px;font-size:12px;opacity:.9">25 guías activas · 🚚 G-2538 (Dole, 47 bins) + G-2542 (Agricom, 28 bins) + G-2546 (Agricom, 26 bins) WK52 + G-2549 (Dole, 18 bins) + G-2550 (Agricom, 30 bins) WK53 en tránsito · G-2528 (Dole) WK51 procesada GP-61056 · 12.216 kg → 10.613 kg Cat1 (86,9%) · 12 Agricom (WK40–42) + 2 Subsole (WK44) procesadas · G-2444 + G-2449 (Agricom) WK45 procesadas · G-2452 (Dole) WK45 · GP-60164 procesada · G-2514 y G-2517 (El Parque) WK50 procesadas (proceso 3529, prorrata por guía) · 17.222 kg → 14.886 kg Cat1 · G-2429 anulada</div></div>
 <div class="meta">Temporada 2026</div>
 </div>
 <div class="g4">
@@ -150,7 +150,7 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 <div class="lbl">Kg planta procesado</div>
 <div class="val">272.028 kg</div>
 <div class="pct">100%</div>
-<div class="sub">de lo recibido en planta · 19 procesos · 20 guías · sin pendientes de proceso (G-2538, G-2542 y G-2546 en tránsito)</div>
+<div class="sub">de lo recibido en planta · 19 procesos · 20 guías · sin pendientes de proceso (G-2538, G-2542, G-2546, G-2549 y G-2550 en tránsito)</div>
 </div>
 <div class="kpi ok">
 <div class="lbl">Kg exportables Cat1 (Agricom+Dole+El Parque)</div>
@@ -183,8 +183,8 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 </div>
 <div class="kpi warn">
 <div class="lbl">Cat D retornado ✓</div>
-<div class="val" style="color:var(--ok)">8.085 kg</div>
-<div class="sub">todo retornado a fundo · facturado en F°1442</div>
+<div class="val" style="color:var(--ok)">10.231 kg</div>
+<div class="sub">retornado a fundo · F°1442 + devolución G-2542 (28-dic, 2.146 kg)</div>
 </div>
 </div>
 <div class="card">
@@ -218,9 +218,9 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 </div>
 <div class="card">
 <h3>Avance de proceso</h3>
-<div style="font-size:12px;margin-bottom:6px;color:var(--muted)">Guías procesadas: <strong>20 / 23 activas</strong> · G-2528 (Dole) procesada GP-61056 · G-2538, G-2542 y G-2546 (WK52) en tránsito · 1 anulada (G-2429)</div>
+<div style="font-size:12px;margin-bottom:6px;color:var(--muted)">Guías procesadas: <strong>20 / 25 activas</strong> · G-2528 (Dole) procesada GP-61056 · G-2538, G-2542 y G-2546 (WK52) + G-2549 y G-2550 (WK53) en tránsito · 1 anulada (G-2429)</div>
 <div class="progress-wrap">
-<div class="progress-bar" style="width:87%;background:#3D7A1A">87% (20/23 activas)</div>
+<div class="progress-bar" style="width:80%;background:#3D7A1A">80% (20/25 activas)</div>
 </div>
 <div style="display:flex;gap:16px;font-size:10px;color:var(--muted);margin-top:5px">
 <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#3D7A1A;border-radius:2px;display:inline-block"></span>Procesado</span>
@@ -236,9 +236,9 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 <tbody>
 <tr>
 <td style="font-weight:700">Agricom / Westfalia</td>
-<td>Polpaico</td><td>16</td><td>498</td><td><strong>170.190</strong></td><td style="color:var(--muted)">196.224</td>
+<td>Polpaico</td><td>17</td><td>528</td><td><strong>170.190</strong></td><td style="color:var(--muted)">196.224</td>
 <td><strong>153.946</strong></td><td class="rdto-ok">90,5%</td>
-<td><span class="pill ok">14/16 ✅</span> <span class="pill parc">🚚 G-2542 y G-2546 en tránsito</span></td>
+<td><span class="pill ok">14/17 ✅</span> <span class="pill parc">🚚 G-2542, G-2546 y G-2550 en tránsito</span></td>
 </tr>
 <tr>
 <td style="font-weight:700;color:var(--blue)">Subsole</td>
@@ -248,9 +248,9 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 </tr>
 <tr>
 <td style="font-weight:700;color:var(--purple)">Dole Codegua</td>
-<td>Codegua</td><td>3</td><td>106</td><td><strong>25.568</strong></td><td style="color:var(--muted)">45.034</td>
+<td>Codegua</td><td>4</td><td>124</td><td><strong>25.568</strong></td><td style="color:var(--muted)">45.034</td>
 <td><strong>23.298</strong></td><td class="rdto-ok">91,1%</td>
-<td><span class="pill ok">2/3 ✅</span> <span class="pill parc">🚚 G-2538 en tránsito</span></td>
+<td><span class="pill ok">2/4 ✅</span> <span class="pill parc">🚚 G-2538 y G-2549 en tránsito</span></td>
 </tr>
 <tr>
 <td style="font-weight:700;color:var(--blue)">El Parque</td>
@@ -268,7 +268,7 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 <div class="page" id="guias">
 <div class="hdr">
 <div><h1>📋 Estado de Guías</h1>
-<div style="margin-top:4px;font-size:12px;opacity:.9">24 guías (23 activas · 1 anulada) · Semanas 40–52 · Agricom + Subsole + Dole + El Parque</div></div>
+<div style="margin-top:4px;font-size:12px;opacity:.9">26 guías (25 activas · 1 anulada) · Semanas 40–53 · Agricom + Subsole + Dole + El Parque</div></div>
 <div class="meta">Temporada 2026</div>
 </div>
 <div class="tw"><table>
@@ -446,6 +446,20 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 <td>87301</td><td>109266</td>
 <td><span class="pill" style="background:rgba(255,193,7,.15);color:#FFD54F">🚚 Tránsito</span></td>
 </tr>
+<tr>
+<td style="font-weight:700">G-2549</td>
+<td>28/12/2026</td><td style="color:var(--muted)">—</td><td>53</td><td>Hass</td>
+<td style="font-weight:700;color:var(--blue)">Dole</td><td>Mirador</td><td>18</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">7.981</td>
+<td>116613</td><td>109266</td>
+<td><span class="pill" style="background:rgba(255,193,7,.15);color:#FFD54F">🚚 Tránsito</span></td>
+</tr>
+<tr>
+<td style="font-weight:700">G-2550</td>
+<td>28/12/2026</td><td style="color:var(--muted)">—</td><td>53</td><td>Hass</td>
+<td style="font-weight:700;color:var(--ok)">Agricom</td><td>Mirador</td><td>30</td><td style="color:var(--muted)">—</td><td style="color:var(--muted)">~13.002</td>
+<td>87301</td><td>109266</td>
+<td><span class="pill" style="background:rgba(255,193,7,.15);color:#FFD54F">🚚 Tránsito</span></td>
+</tr>
 </tbody>
 </table></div>
 <div class="info-box" style="margin-top:12px">
@@ -482,8 +496,10 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 <strong>✅ Proceso 3529 (Dole Chile San Felipe, 11/12/2026) — G-2514 y G-2517:</strong> 17.222 kg vaciados (41 bins) · Exportación <strong>14.886 kg (86,44%)</strong> · Comercial 2.101 kg (12,20%) · Merma 234 kg (1,36%) · 1.448 cajas (Cat1 El Parque) · <strong>G-2514:</strong> 8.771 kg → 7.582 Cat1 · 1.070 com. · 119 merma · 737 cj · <strong>G-2517:</strong> 8.451 kg → 7.305 Cat1 · 1.031 com. · 115 merma · 711 cj · cal. equivalentes: 36 3,1% · 40 14,5% · <strong>50 60,5%</strong> · 60 10,4% · 70 8,2% · 84 2,3% · 111 1,0%. Un solo proceso para ambas guías: las cifras por guía se prorratean por kg planta.<br/>
 <strong>🆕 G-2528:</strong> Palta Hass · 29 bins · <em>Dole Chile S.A.</em> · 12.289 kg netos (guía) · cosecha y despacho 16/12/2026 · destino planta Codegua (CSP 116613) · CSG 109266 · cód. productor 53904 · traslado, no venta · Chofer: Jorge Valladares. Pendiente proceso.<br/>
 <strong>🆕 G-2538:</strong> Palta Hass · 47 bins · <em>Dole Chile S.A.</em> · 19.628 kg netos (guía) · cosecha 21/12/2026 · destino planta Codegua (CSP 116613) · CSG 109266 · Cód. productor 53904 · GGN 4063061491381 · traslado «ventas por efectuar». Chofer: Jorge Valladares.<br/>
-<strong>🆕 G-2542:</strong> Palta Hass · 28 bins (27 rojos + 1 blanco) · <em>Agricom/Westfalia</em> · ~11.434 kg aprox. · 22/12/2026 · planta Polpaico (CSP 87301) · CSG 109266 · Cód. productor 1166 · traslado de exportación. Chofer: Felipe Cáceres.<br/>
+<strong>🆕 G-2542:</strong> Palta Hass · 28 bins (27 rojos + 1 blanco) · <em>Agricom/Westfalia</em> · ~11.434 kg aprox. · 22/12/2026 · planta Polpaico (CSP 87301) · CSG 109266 · Cód. productor 1166 · traslado de exportación. Chofer: Felipe Cáceres. <strong>↩ 28/12/2026: devolución de proceso 2.146 kg (Agricom)</strong> recibida en fundo — falta informe de proceso (PL).<br/>
 <strong>🆕 G-2546:</strong> Palta Hass · 26 bins · <em>Agricom/Westfalia</em> · ~10.722 kg aprox. · 23/12/2026 · planta Polpaico (CSP 87301) · CSG 109266 · Cód. productor 1166 · cuartel «mc» según guía (registrado Mirador por CSG) · traslado de exportación. Chofer: Felipe Cáceres.<br/>
+<strong>🆕 G-2549:</strong> Palta Hass · 18 bins · <em>Dole Chile S.A.</em> · 7.981 kg netos (guía) · cosecha 28/12/2026 · planta Codegua (CSP 116613) · CSG 109266 · Cód. productor 53904 · GGN 4063061491381 · traslado, no venta. Chofer: Manuel Vera.<br/>
+<strong>🆕 G-2550:</strong> Palta Hass · 30 bins · <em>Agricom/Westfalia</em> · ~13.002 kg aprox. · 28/12/2026 · planta Polpaico (CSP 87301) · CSG 109266 · Cód. productor 1166 · cuartel «mc» según guía (registrado Mirador por CSG) · traslado de exportación. Chofer: Felipe Cáceres.<br/>
 <strong>📥 G-2528 recepción (16/12/2026 19:07):</strong> Dole Codegua · lote 325 · <strong>12.216 kg planta</strong> (421 kg/bin; guía 12.289, dif. −73 kg) · Estado <strong>Objetado</strong> · % est. exportable <strong>79%</strong> · T° pulpa 25,3°C · defectos calidad 6% (russet 4%, sobrecalibre 2%) · defectos condición 15% (herida abierta 6%, roce 4%, fruta virada 3%, pedúnculo desgarrado 1%, quemado de sol 1%) · remuestreo 7% herida abierta · peso prom. 200,7 g · calibres: Cal18 22% · Cal22 19% · Cal20 16% · Cal16 15% · Cal24 14% · Cal26 7% · color verde 95%.<br/>
 <strong>✅ G-2528 proceso GP-61056 (Dole Codegua, 17/12/2026):</strong> 12.216 kg → <strong>Cat1 10.613 kg (86,9%)</strong> · Comercial 1.290 (10,6%) · Descarte 191 (1,6%) · Merma 122 (1,0%) · Cat1 por calibre: 40: 2.285 · 50: 2.974 · 60: 2.516 · 70: 2.099 · 84: 612 · 96: 61 · 84B: 68 · cajas no informadas. Rdto real 86,9% vs 79% estimado en planilla de calidad.<br/>
 <strong>🆕 G-2517:</strong> Palta Hass · 20 bins · <em>El Parque</em> · CSG 96240 · ~8.485 kg · 10/12/2026 · Packing Dole San Felipe · Venta para exportación. Chofer: Nelson Nieto.<br/>
@@ -1391,46 +1407,13 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 </div>
 <!-- ═══ MG PRECIOS WK41 ═══ -->
 <div class="page" id="facturacion">
-<div class="hdr">
-<div><h1>💰 Facturación — Paltas 2026</h1>
-<div style="margin-top:4px;font-size:12px;opacity:.9">Control por guía · Agricom/Westfalia · Subsole</div></div>
-<div class="meta">Temporada 2026</div>
-</div>
-<!-- Estado global -->
-<div class="warn-box" style="border-left-color:var(--ok);display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-<span style="font-size:15px;font-weight:700;color:var(--ok)">✓ Cat 1 — TODO FACTURADO</span>
-<span style="color:var(--muted)">|</span>
-<span style="font-size:14px;font-weight:700;color:var(--ok)">✓ Cat D — 8.085 kg retornados a fundo · todo recibido</span>
-<span style="color:var(--muted)">|</span>
-<span style="font-size:12px;color:var(--muted)">G-2444 + G-2449 (WK45) · Cat D 4.007 kg pendiente facturar</span>
-</div>
-<!-- KPI cards -->
-<div class="g4" style="margin-bottom:16px">
-<div class="kpi" style="border-left:3px solid var(--ok)">
-<div class="lbl">Total facturado</div>
-<div class="val" style="color:var(--ok)">$488.859.915</div>
-<div style="font-size:13px;font-weight:700;color:var(--ok);margin:3px 0">219.646 kg</div>
-<div class="sub">5 facturas emitidas · Agricom + Subsole</div>
-</div>
-<div class="kpi" style="border-left:3px solid var(--green)">
-<div class="lbl">Agricom — Cat 1</div>
-<div class="val" style="color:var(--ok)">$425.684.777</div>
-<div style="font-size:13px;font-weight:700;color:var(--ok);margin:3px 0">193.830 kg · USD 359.901</div>
-<div class="sub">F°1414 + F°1442 + F°1455 · TC prom. ~1.004</div>
-</div>
-<div class="kpi" style="border-left:3px solid var(--blue)">
-<div class="lbl">Subsole — Smdo + MI</div>
-<div class="val" style="color:var(--blue)">$63.175.138</div>
-<div style="font-size:13px;font-weight:700;color:var(--blue);margin:3px 0">25.816 kg</div>
-<div class="sub">F°1436 G-2436 + F°1441 G-2438 · 100% MN</div>
-</div>
-<div class="kpi" style="border-left:3px solid var(--warn)">
-<div class="lbl">Cat D retornado ✓</div>
-<div class="val" style="color:var(--ok)">8.085 kg</div>
-<div style="font-size:13px;font-weight:700;color:var(--ok);margin:3px 0">retornados a fundo</div>
-<div class="sub">facturado en F°1442 · G-2425/27/28/30/31/32/33/34 · Agricom</div>
-</div>
-</div>
+<div class="hdr"><div><h1>&#128179; Control de Facturaci&#243;n &mdash; Paltas 2026</h1><div style="margin-top:4px;font-size:12px;opacity:.9">Facturas recibidas por exportadora &middot; MG vs facturado &middot; Gu&#237;as pendientes &middot; Temporada 2026</div></div><div class="meta">Temporada 2026</div></div>
+<div class="g4" style="margin:14px 0 10px"><div class="kpi ok"><div class="lbl">Facturas emitidas</div><div class="val">6 facturas</div><div style="font-size:13px;font-weight:600;color:var(--ok);margin:3px 0">Agricom 3 &middot; Dole 1 &middot; Subsole 2</div><div class="sub">Sep&ndash;Nov-2026 &middot; valores netos (reportes SII)</div></div><div class="kpi ok"><div class="lbl">Total facturado</div><div class="val">$436.213.601</div><div style="font-size:13px;font-weight:600;color:var(--ok);margin:3px 0">232.838 kg &middot; 90,1% de lo procesado</div><div class="sub">Agricom $357.718.300 &middot; Dole $25.406.950 &middot; Subsole $53.088.351</div></div><div class="kpi warn"><div class="lbl">Pendiente facturar</div><div class="val">25.499 kg</div><div style="font-size:13px;font-weight:600;color:var(--warn);margin:3px 0">9,9% de lo procesado</div><div class="sub">El Parque 14.886 (proceso 3529) &middot; Dole G-2528 10.613 (GP-61056)</div></div><div class="kpi warn"><div class="lbl">Estado MG vs facturado</div><div class="val">Por validar</div><div style="font-size:13px;font-weight:600;color:var(--warn);margin:3px 0">Agricom oct: ver Revision_Facturacion_Agricom_Oct2026</div><div class="sub">Subsole provisional (INF PROV) &middot; Dole y Agricom nov sin cuadre MG</div></div></div>
+<div class="card" style="margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:var(--ok);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Kilos exportados: facturado vs pendiente de facturar</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:var(--muted);border-bottom:1px solid var(--border)"><th style="text-align:left;padding:5px 8px">Exportadora</th><th style="text-align:right;padding:5px 8px">Kg exportados (procesos)</th><th style="text-align:right;padding:5px 8px">Kg facturados</th><th style="text-align:right;padding:5px 8px">% facturado</th><th style="text-align:right;padding:5px 8px">Kg pendientes</th><th style="text-align:left;padding:5px 8px">Pendiente (guías / procesos)</th></tr></thead><tbody><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong><span class="pill ok">Agricom</span></strong></td><td style="padding:6px 8px;text-align:right;">193.830</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:600">193.830</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:700">100,0%</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:700">0</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">F&#176;1414 + F&#176;1442 + F&#176;1455 &middot; G-2542, G-2546 y G-2550 en tr&#225;nsito (sin proceso)<br><span style="opacity:.8">Cat D 4.007 kg WK45 pendiente facturar</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong><span class="pill ok" style="background:rgba(206,147,216,.18);color:var(--purple)">Dole</span></strong></td><td style="padding:6px 8px;text-align:right;">23.298</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:600">13.191</td><td style="padding:6px 8px;text-align:right;color:var(--warn);font-weight:700">56,6%</td><td style="padding:6px 8px;text-align:right;color:var(--warn);font-weight:700">10.613</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">G-2528 &middot; GP-61056 (proceso 17-dic) &middot; G-2538 y G-2549 en tr&#225;nsito<br><span style="opacity:.8">F&#176;1449 factur&#243; 13.191 kg vs 12.685 Cat1 de GP-60164: +506 kg por verificar</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong><span class="pill ok" style="background:rgba(100,181,246,.18);color:var(--blue)">Subsole</span></strong></td><td style="padding:6px 8px;text-align:right;">25.816</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:600">25.816</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:700">100,0%</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:700">0</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">G-2436 + G-2438 &middot; facturado provisional (INF-6676 / INF-6813)</td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong><span class="pill ok" style="background:rgba(100,181,246,.18);color:var(--blue)">El Parque</span></strong></td><td style="padding:6px 8px;text-align:right;">14.886</td><td style="padding:6px 8px;text-align:right;color:var(--ok);font-weight:600">0</td><td style="padding:6px 8px;text-align:right;color:var(--warn);font-weight:700">0,0%</td><td style="padding:6px 8px;text-align:right;color:var(--warn);font-weight:700">14.886</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">G-2514 + G-2517 &middot; proceso 3529 (prorrata por gu&#237;a)<br><span style="opacity:.8">Sin factura ni OC recibida &middot; ver simulaci&#243;n en Resumen</span></td></tr></tbody></table></div>
+<div class="card" style="margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:var(--ok);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Registro de Facturas</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:var(--muted);border-bottom:1px solid var(--border)"><th style="text-align:left;padding:5px 8px">N° OC / Ref.</th><th style="text-align:left;padding:5px 8px">Exportadora</th><th style="text-align:left;padding:5px 8px">CSG / Ref.</th><th style="text-align:left;padding:5px 8px">Período</th><th style="text-align:left;padding:5px 8px">Variedades</th><th style="text-align:right;padding:5px 8px">kg</th><th style="text-align:right;padding:5px 8px">USD neto</th><th style="text-align:right;padding:5px 8px">CLP total</th><th style="text-align:center;padding:5px 8px">MG</th><th style="text-align:center;padding:5px 8px">Estado</th></tr></thead><tbody><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>PRO-1076</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">CSG 109266</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Sep-2026</td><td style="padding:6px 8px;text-align:left;">G-2421 + G-2422 · WK40</td><td style="padding:6px 8px;text-align:right;">32.342,9</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Recibida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);background:rgba(255,167,38,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176; Yoye N&#176;1414</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PRO-1076 &middot; T/C 970,46</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">30-Sep-2026</td><td style="padding:6px 8px;text-align:left;">G-2421 + G-2422 · WK40</td><td style="padding:6px 8px;text-align:right;">32.342,9</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">82.427.685</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">&#10003; Emitida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>PRO-1108</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">CSG 109266</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Oct-2026</td><td style="padding:6px 8px;text-align:left;">G-2424 a G-2434 · WK40–42</td><td style="padding:6px 8px;text-align:right;">133.119,5</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Recibida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);background:rgba(255,167,38,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176; Yoye N&#176;1442</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PRO-1108 &middot; T/C 993,22</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">30-Oct-2026</td><td style="padding:6px 8px;text-align:left;">G-2424 a G-2434 · WK40–42</td><td style="padding:6px 8px;text-align:right;">133.119,5</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">285.966.663</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">&#10003; Emitida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>OC433</strong></td><td style="padding:6px 8px;text-align:left;">Subsole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">CSG 109266</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Oct-2026</td><td style="padding:6px 8px;text-align:left;">G-2436 · WK44 · INF-6676 PROV</td><td style="padding:6px 8px;text-align:right;">13.635</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(255,167,38,.18);color:var(--warn);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Provisional</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);background:rgba(255,167,38,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176; Yoye N&#176;1436</strong></td><td style="padding:6px 8px;text-align:left;">Subsole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">OC433</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">30-Oct-2026</td><td style="padding:6px 8px;text-align:left;">G-2436 · WK44 · INF-6676 PROV</td><td style="padding:6px 8px;text-align:right;">13.635</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">33.425.136</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">&#10003; Emitida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>INF-6813</strong></td><td style="padding:6px 8px;text-align:left;">Subsole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">CSG 109266</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Oct-2026</td><td style="padding:6px 8px;text-align:left;">G-2438 · WK44 · PROV</td><td style="padding:6px 8px;text-align:right;">12.181</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(255,167,38,.18);color:var(--warn);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Provisional</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);background:rgba(255,167,38,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176; Yoye N&#176;1441</strong></td><td style="padding:6px 8px;text-align:left;">Subsole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">INF-6813</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">30-Oct-2026</td><td style="padding:6px 8px;text-align:left;">G-2438 · WK44 · PROV</td><td style="padding:6px 8px;text-align:right;">12.181</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">29.750.001</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">&#10003; Emitida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>PF Dole</strong></td><td style="padding:6px 8px;text-align:left;">Dole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">CSG 109266</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Nov-2026</td><td style="padding:6px 8px;text-align:left;">GP-60164 · G-2452 · WK45</td><td style="padding:6px 8px;text-align:right;">13.191</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Recibida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);background:rgba(255,167,38,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176; Yoye N&#176;1449</strong></td><td style="padding:6px 8px;text-align:left;">Dole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PF Dole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">13-Nov-2026</td><td style="padding:6px 8px;text-align:left;">GP-60164 · G-2452 · WK45</td><td style="padding:6px 8px;text-align:right;">13.191</td><td style="padding:6px 8px;text-align:right;font-weight:600">&mdash;</td><td style="padding:6px 8px;text-align:right;">30.234.270</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">&#10003; Emitida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>PRO-1171</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">CSG 109266</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Nov-2026</td><td style="padding:6px 8px;text-align:left;">G-2444 + G-2449 · WK45</td><td style="padding:6px 8px;text-align:right;">28.368,2</td><td style="padding:6px 8px;text-align:right;font-weight:600">46.577,29</td><td style="padding:6px 8px;text-align:right;">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Recibida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);background:rgba(255,167,38,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176; Yoye N&#176;1455</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PRO-1171 &middot; T/C 1.033,62</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">30-Nov-2026</td><td style="padding:6px 8px;text-align:left;">G-2444 + G-2449 · WK45</td><td style="padding:6px 8px;text-align:right;">28.368,2</td><td style="padding:6px 8px;text-align:right;font-weight:600">46.577,29</td><td style="padding:6px 8px;text-align:right;">57.290.429</td><td style="padding:6px 8px;text-align:center;"><span style="color:var(--muted)">por validar</span></td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">&#10003; Emitida</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);opacity:.75"><td style="padding:6px 8px;text-align:left;color:var(--muted)">Pendiente</td><td style="padding:6px 8px;text-align:left;">El Parque</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">G-2514 &middot; G-2517 (proceso 3529)</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Por facturar</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Hass Cat1</td><td style="padding:6px 8px;text-align:right;color:var(--warn);font-weight:600">14.886</td><td style="padding:6px 8px;text-align:right;color:var(--muted)">&mdash;</td><td style="padding:6px 8px;text-align:right;color:var(--muted)">&mdash;</td><td style="padding:6px 8px;text-align:center;color:var(--muted)">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(255,167,38,.18);color:var(--warn);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Pendiente</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);opacity:.75"><td style="padding:6px 8px;text-align:left;color:var(--muted)">Pendiente</td><td style="padding:6px 8px;text-align:left;">Dole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">G-2528 (GP-61056)</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Por facturar</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">Hass Cat1</td><td style="padding:6px 8px;text-align:right;color:var(--warn);font-weight:600">10.613</td><td style="padding:6px 8px;text-align:right;color:var(--muted)">&mdash;</td><td style="padding:6px 8px;text-align:right;color:var(--muted)">&mdash;</td><td style="padding:6px 8px;text-align:center;color:var(--muted)">&mdash;</td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(255,167,38,.18);color:var(--warn);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Pendiente</span></td></tr></tbody></table></div>
+<div class="card" style="margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:var(--ok);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Detalle facturas emitidas &mdash; Palta Hass Cat1 exportaci&#243;n (neto)</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:var(--muted);border-bottom:1px solid var(--border)"><th style="text-align:left;padding:5px 8px">Factura</th><th style="text-align:left;padding:5px 8px">Exportadora</th><th style="text-align:left;padding:5px 8px">Referencia</th><th style="text-align:left;padding:5px 8px">Guías</th><th style="text-align:right;padding:5px 8px">kg</th><th style="text-align:right;padding:5px 8px">Precio neto $/kg</th><th style="text-align:right;padding:5px 8px">Neto CLP</th><th style="text-align:right;padding:5px 8px">T/C</th></tr></thead><tbody><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176;1414</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PRO-1076</td><td style="padding:6px 8px;text-align:left;font-size:11px">G-2421 + G-2422 · WK40</td><td style="padding:6px 8px;text-align:right;">32.342,9</td><td style="padding:6px 8px;text-align:right;">2.141,64</td><td style="padding:6px 8px;text-align:right;font-weight:600">69.266.962</td><td style="padding:6px 8px;text-align:right;">970,46</td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176;1442</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PRO-1108</td><td style="padding:6px 8px;text-align:left;font-size:11px">G-2424 a G-2434 · WK40–42</td><td style="padding:6px 8px;text-align:right;">133.119,5</td><td style="padding:6px 8px;text-align:right;">1.805,21</td><td style="padding:6px 8px;text-align:right;font-weight:600">240.308.120</td><td style="padding:6px 8px;text-align:right;">993,22</td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176;1436</strong></td><td style="padding:6px 8px;text-align:left;">Subsole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">OC433</td><td style="padding:6px 8px;text-align:left;font-size:11px">G-2436 · WK44 · INF-6676 PROV</td><td style="padding:6px 8px;text-align:right;">13.635</td><td style="padding:6px 8px;text-align:right;">2.060,02</td><td style="padding:6px 8px;text-align:right;font-weight:600">28.088.350</td><td style="padding:6px 8px;text-align:right;">&mdash;</td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176;1441</strong></td><td style="padding:6px 8px;text-align:left;">Subsole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">INF-6813</td><td style="padding:6px 8px;text-align:left;font-size:11px">G-2438 · WK44 · PROV</td><td style="padding:6px 8px;text-align:right;">12.181</td><td style="padding:6px 8px;text-align:right;">2.052,38</td><td style="padding:6px 8px;text-align:right;font-weight:600">25.000.001</td><td style="padding:6px 8px;text-align:right;">&mdash;</td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176;1449</strong></td><td style="padding:6px 8px;text-align:left;">Dole</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PF Dole</td><td style="padding:6px 8px;text-align:left;font-size:11px">GP-60164 · G-2452 · WK45</td><td style="padding:6px 8px;text-align:right;">13.191</td><td style="padding:6px 8px;text-align:right;">1.926,08</td><td style="padding:6px 8px;text-align:right;font-weight:600">25.406.950</td><td style="padding:6px 8px;text-align:right;">&mdash;</td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>F&#176;1455</strong></td><td style="padding:6px 8px;text-align:left;">Agricom</td><td style="padding:6px 8px;text-align:left;color:var(--muted)">PRO-1171</td><td style="padding:6px 8px;text-align:left;font-size:11px">G-2444 + G-2449 · WK45</td><td style="padding:6px 8px;text-align:right;">28.368,2</td><td style="padding:6px 8px;text-align:right;">1.697,08</td><td style="padding:6px 8px;text-align:right;font-weight:600">48.143.218</td><td style="padding:6px 8px;text-align:right;">1.033,62</td></tr><tr style="background:rgba(255,255,255,.04);font-weight:700"><td style="padding:6px 8px;text-align:left;">TOTAL</td><td style="padding:6px 8px;text-align:left;"></td><td style="padding:6px 8px;text-align:left;"></td><td style="padding:6px 8px;text-align:left;"></td><td style="padding:6px 8px;text-align:right;">232.837,6</td><td style="padding:6px 8px;text-align:right;">1.873,47</td><td style="padding:6px 8px;text-align:right;">436.213.601</td><td style="padding:6px 8px;text-align:left;"></td></tr></tbody></table><p class="note" style="margin-top:8px;font-size:11px;color:var(--muted)">Cat D: 9.991 kg facturado Sep+Oct (F&#176;1414 + F&#176;1442) &middot; 8.085 kg retornados a fundo Rinconada ✓ &middot; 4.007 kg WK45 pendiente facturar. Subsole es facturaci&#243;n provisional hasta el informe final.</p></div>
+<div class="card"><div style="font-size:12px;font-weight:700;color:var(--ok);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Guías y Exportadoras — Estado Facturación</div><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:var(--muted);border-bottom:1px solid var(--border)"><th style="text-align:left;padding:5px 8px">Exportadora</th><th style="text-align:center;padding:5px 8px">Guías procesadas</th><th style="text-align:right;padding:5px 8px">kg exp. total</th><th style="text-align:left;padding:5px 8px">Factura recibida</th><th style="text-align:left;padding:5px 8px">Guías en factura</th><th style="text-align:left;padding:5px 8px">Guías pendientes</th><th style="text-align:center;padding:5px 8px">Estado</th></tr></thead><tbody><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>Agricom</strong></td><td style="padding:6px 8px;text-align:center;">14 gu&#237;as</td><td style="padding:6px 8px;text-align:right;">193.830 kg</td><td style="padding:6px 8px;text-align:left;"><span style="color:var(--ok);font-weight:600">F°1414 · F°1442 · F°1455</span></td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">G-2421 a G-2449 (14 gu&#237;as)</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--warn)">G-2542 · G-2546 · G-2550 (tr&#225;nsito)</td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Completa</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>Dole</strong></td><td style="padding:6px 8px;text-align:center;">2 gu&#237;as</td><td style="padding:6px 8px;text-align:right;">23.298 kg</td><td style="padding:6px 8px;text-align:left;"><span style="color:var(--ok);font-weight:600">F°1449</span></td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">G-2452 (GP-60164)</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--warn)">G-2528 (GP-61056) · G-2538 · G-2549 tr&#225;nsito</td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(255,167,38,.18);color:var(--warn);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Parcial</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04)"><td style="padding:6px 8px;text-align:left;"><strong>Subsole</strong></td><td style="padding:6px 8px;text-align:center;">2 gu&#237;as</td><td style="padding:6px 8px;text-align:right;">25.816 kg</td><td style="padding:6px 8px;text-align:left;"><span style="color:var(--ok);font-weight:600">F°1436 · F°1441</span></td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">G-2436 · G-2438</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--ok)">Ninguna</td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(74,205,92,.18);color:var(--ok);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Completa</span></td></tr><tr style="border-bottom:1px solid rgba(255,255,255,.04);opacity:.7"><td style="padding:6px 8px;text-align:left;"><strong>El Parque</strong></td><td style="padding:6px 8px;text-align:center;">2 gu&#237;as</td><td style="padding:6px 8px;text-align:right;">14.886 kg</td><td style="padding:6px 8px;text-align:left;"><span style="color:var(--muted)">Sin recibir</span></td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--muted)">&mdash;</td><td style="padding:6px 8px;text-align:left;font-size:11px;color:var(--warn)">G-2514 · G-2517 (proceso 3529)</td><td style="padding:6px 8px;text-align:center;"><span style="background:rgba(255,167,38,.18);color:var(--warn);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600">Pendiente</span></td></tr></tbody></table><div style="font-size:10px;color:var(--muted);margin-top:7px">&#9432; Retornos Cat D: ver pesta&#241;a Retornos. Detalle por gu&#237;a (Cat1 / Cat D) m&#225;s abajo.</div></div>
+<div style="font-size:12px;font-weight:700;color:var(--muted);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.05em">Detalle por gu&#237;a (Cat 1 / Cat D)</div>
 <!-- ══ TABLA AGRICOM ══ -->
 <div class="card" style="margin-bottom:14px">
 <h3 style="margin-bottom:10px">🌿 Agricom (Westfalia) — estado por guía</h3>
@@ -1601,78 +1584,6 @@ tfoot td,tfoot th{background:rgba(94,196,94,.12);font-weight:700;border-top:2px 
 </tfoot>
 </table></div>
 </div>
-<!-- ══ FACTURAS EMITIDAS (resumen compacto) ══ -->
-<div class="card">
-<h3 style="margin-bottom:10px">🧾 Facturas emitidas</h3>
-<div class="tw"><table style="font-size:12px">
-<thead><tr>
-<th style="text-align:left">Factura</th>
-<th style="text-align:left">Fecha</th>
-<th style="text-align:left">Receptor</th>
-<th style="text-align:left">Referencia</th>
-<th style="text-align:right">Kg</th>
-<th style="text-align:right">Neto</th>
-<th style="text-align:right">Total con IVA</th>
-</tr></thead>
-<tbody>
-<tr style="background:var(--ok-bg)">
-<td style="font-weight:700;color:var(--ok)">F°1414</td>
-<td>30/09/2026</td>
-<td>Agricom</td>
-<td style="font-size:11px">PRO-1076 · G-2421+G-2422 WK40 · TC 970,46</td>
-<td style="text-align:right">32.343</td>
-<td style="text-align:right">$69.267K</td>
-<td style="text-align:right;font-weight:700">$82.428K</td>
-</tr>
-<tr style="background:var(--ok-bg)">
-<td style="font-weight:700;color:var(--ok)">F°1442</td>
-<td>30/10/2026</td>
-<td>Agricom</td>
-<td style="font-size:11px">PRO-1108 · G-2424–G-2434 WK40–42 · TC 993,22</td>
-<td style="text-align:right">133.119</td>
-<td style="text-align:right">$240.308K</td>
-<td style="text-align:right;font-weight:700">$285.967K</td>
-</tr>
-<tr style="background:rgba(100,181,246,.08)">
-<td style="font-weight:700;color:var(--blue)">F°1436</td>
-<td>30/10/2026</td>
-<td>Subsole</td>
-<td style="font-size:11px">OC433 · G-2436 WK44 · INF-6676 PROV</td>
-<td style="text-align:right">13.635</td>
-<td style="text-align:right">$28.088K</td>
-<td style="text-align:right;font-weight:700">$33.425K</td>
-</tr>
-<tr style="background:rgba(100,181,246,.08)">
-<td style="font-weight:700;color:var(--blue)">F°1441</td>
-<td>30/10/2026</td>
-<td>Subsole</td>
-<td style="font-size:11px">G-2438 WK44 · Smdo+MI · INF-6813 PROV</td>
-<td style="text-align:right">12.181</td>
-<td style="text-align:right">$25.000K</td>
-<td style="text-align:right;font-weight:700">$29.750K</td>
-</tr>
-<tr style="background:var(--ok-bg)">
-<td style="font-weight:700;color:var(--ok)">F°1455</td>
-<td>30/11/2026</td>
-<td>Agricom</td>
-<td style="font-size:11px">PRO-1171 · G-2444+G-2449 WK45 · TC 1.033,62</td>
-<td style="text-align:right">28.368</td>
-<td style="text-align:right">$48.143K</td>
-<td style="text-align:right;font-weight:700">$57.290K</td>
-</tr>
-</tbody>
-<tfoot>
-<tr style="font-weight:700;background:var(--surface)">
-<td colspan="4" style="color:var(--muted)">Total 5 facturas</td>
-<td style="text-align:right">219.646</td>
-<td style="text-align:right">$410.806K</td>
-<td style="text-align:right;color:var(--ok)">$488.860K</td>
-</tr>
-</tfoot>
-</table></div>
-<div style="font-size:10px;color:var(--muted);margin-top:8px">
-      F°1442 incluye G-2424 a G-2434 (WK40–42) · Cat D 9.991 kg facturado Sep+Oct · Cat D 8.085 kg retornados a fundo Rinconada ✓ · F°1455 incluye G-2444+G-2449 (WK45) Cat 1 · Cat D 4.007 kg WK45 pendiente facturar.
-    </div>
 </div>
 <script>
 function showPage(id, btn) {
@@ -1691,14 +1602,14 @@ function showPage(id, btn) {
 </div>
 <div class="warn-box">
 <strong>🧾 F°1414 (Sep): G-2421 (331 kg) + G-2422 (254 kg) = 585 kg Cat D · F°1442 (Oct): G-2424–G-2434 = 6.756 kg Cat D</strong><br/>
-    Recibido en fundo: <strong>8.085 kg Cat D</strong> + <strong>1.428 kg Cat 2F</strong> (G-2424) devueltos por Agricom · Facturado total Agricom: <strong>6.242 kg</strong> (F°1414: 585 + F°1442: 5.657) · Ajuste factura pendiente: <strong>919 kg</strong> (G-2434 error — facturado 1 kg, proceso 920 kg).<br/>
+    Recibido en fundo: <strong>10.231 kg Cat D</strong> (incl. <strong>2.146 kg devolución de proceso G-2542, 28-dic</strong>) + <strong>1.428 kg Cat 2F</strong> (G-2424) devueltos por Agricom · Facturado total Agricom: <strong>6.242 kg</strong> (F°1414: 585 + F°1442: 5.657) · Ajuste factura pendiente: <strong>919 kg</strong> (G-2434 error — facturado 1 kg, proceso 920 kg).<br/>
     G-2444 + G-2449 (WK45): <strong>4.007 kg Cat D pendiente facturar</strong> (Cat 1 ya facturado F°1455 Nov).
   </div>
 <div class="grid3" style="margin-bottom:16px">
 <div class="kpi">
 <div class="lbl">Total fruta a retornar</div>
-<div class="val">15.426 kg</div>
-<div class="sub">Cat D: 13.998 kg · Cat 2F: 1.428 kg · 14 procesos</div>
+<div class="val">17.572 kg</div>
+<div class="sub">Cat D: 16.144 kg · Cat 2F: 1.428 kg · 15 procesos</div>
 </div>
 <div class="kpi" style="border-left:3px solid var(--ok)">
 <div class="lbl">Facturado por Agricom</div>
@@ -1708,9 +1619,9 @@ function showPage(id, btn) {
 </div>
 <div class="kpi" style="border-left:3px solid var(--ok)">
 <div class="lbl">Kg recibidos en fundo</div>
-<div class="val" style="color:var(--ok)">8.085 kg Cat D</div>
-<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">80,9%</div>
-<div class="sub">devuelto por Agricom vía 2 guías · Yoye facturó a clientes MN</div>
+<div class="val" style="color:var(--ok)">10.231 kg Cat D</div>
+<div style="font-size:15px;font-weight:700;color:var(--ok);margin:3px 0">84,3%</div>
+<div class="sub">devuelto por Agricom vía 3 retornos (incl. G-2542 28-dic) · Yoye facturó a clientes MN</div>
 </div>
 <div class="kpi" style="border-left:3px solid #e67e22">
 <div class="lbl">Cat D retornos completos</div>
@@ -1903,12 +1814,24 @@ function showPage(id, btn) {
 <td style="text-align:center;color:var(--muted)">—</td>
 <td><span class="pill pend">⏳ Pendiente</span></td>
 </tr>
+<tr>
+<td style="font-weight:700">s/d (proceso G-2542)</td>
+<td>G-2542</td>
+<td style="text-align:right">2.146</td>
+<td style="text-align:center;color:var(--muted)">—</td>
+<td style="text-align:right;font-weight:600">2.146 kg</td>
+<td style="font-weight:600">Devolución de proceso<br/><span style="font-size:9px;color:var(--muted)">Agricom · G-2542</span></td>
+<td style="text-align:center">28-DIC-2026</td>
+<td style="text-align:center;font-size:11px">DEVOLUCIÓN PROCESO</td>
+<td style="text-align:right;font-weight:600;color:var(--ok)">2.146 kg</td>
+<td><span class="pill ok">✅ Recibido</span></td>
+</tr>
 <tr style="background:rgba(94,196,94,.1);font-weight:700;border-top:2px solid #3D7A1A">
 <td colspan="4">TOTAL</td>
-<td style="text-align:right">15.426 kg</td>
+<td style="text-align:right">17.572 kg</td>
 <td colspan="3"></td>
-<td style="text-align:right;color:var(--ok)">9.513 kg</td>
-<td style="font-size:11px;color:var(--ok)">61,7% recibido</td>
+<td style="text-align:right;color:var(--ok)">11.659 kg</td>
+<td style="font-size:11px;color:var(--ok)">66,4% recibido</td>
 </tr>
 </tbody>
 </table>
@@ -1921,7 +1844,7 @@ function showPage(id, btn) {
     Al recibir una guía: anotar número G°, fecha, tipo y kg · vincular al proceso correspondiente.
   </div>
 </div>
-</div>
+
 <!-- ═══ CALIBRES ═══ -->
 <div class="page" id="calibres">
 <div class="hdr">
